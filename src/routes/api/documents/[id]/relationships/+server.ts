@@ -17,7 +17,10 @@ export const POST: RequestHandler = async ({ params, request, locals, platform }
     return json({ error: 'Authentication required.' }, { status: 401 });
   }
   if (!['owner', 'administrator', 'editor'].includes(locals.user.role)) {
-    return json({ error: 'You do not have permission to link legal instruments.' }, { status: 403 });
+    return json(
+      { error: 'You do not have permission to link legal instruments.' },
+      { status: 403 }
+    );
   }
 
   const db = platform?.env?.DB;
@@ -31,7 +34,8 @@ export const POST: RequestHandler = async ({ params, request, locals, platform }
   }
 
   const data = payload as Record<string, unknown>;
-  const targetId = typeof data.target_document_id === 'string' ? data.target_document_id.trim() : '';
+  const targetId =
+    typeof data.target_document_id === 'string' ? data.target_document_id.trim() : '';
   const relationshipType = typeof data.relationship_type === 'string' ? data.relationship_type : '';
   const notes = typeof data.notes === 'string' ? data.notes.trim() : '';
 
@@ -42,7 +46,10 @@ export const POST: RequestHandler = async ({ params, request, locals, platform }
     return json({ error: 'Unsupported relationship type.' }, { status: 400 });
   }
   if (notes.length > 1000) {
-    return json({ error: 'Relationship notes must be 1,000 characters or fewer.' }, { status: 400 });
+    return json(
+      { error: 'Relationship notes must be 1,000 characters or fewer.' },
+      { status: 400 }
+    );
   }
 
   const documents = await db
@@ -50,7 +57,10 @@ export const POST: RequestHandler = async ({ params, request, locals, platform }
     .bind(params.id, targetId)
     .all();
   if (documents.results.length !== 2) {
-    return json({ error: 'Both legal instruments must exist before they can be linked.' }, { status: 404 });
+    return json(
+      { error: 'Both legal instruments must exist before they can be linked.' },
+      { status: 404 }
+    );
   }
 
   const id = crypto.randomUUID();
@@ -62,7 +72,10 @@ export const POST: RequestHandler = async ({ params, request, locals, platform }
       .bind(id, params.id, targetId, relationshipType, notes || null, locals.user.id)
       .run();
   } catch {
-    return json({ error: 'This relationship may already exist. Check the document history.' }, { status: 409 });
+    return json(
+      { error: 'This relationship may already exist. Check the document history.' },
+      { status: 409 }
+    );
   }
 
   await db
@@ -75,9 +88,21 @@ export const POST: RequestHandler = async ({ params, request, locals, platform }
       'document.relationship_created',
       'document_relationship',
       id,
-      JSON.stringify({ source_document_id: params.id, target_document_id: targetId, relationship_type: relationshipType })
+      JSON.stringify({
+        source_document_id: params.id,
+        target_document_id: targetId,
+        relationship_type: relationshipType
+      })
     )
     .run();
 
-  return json({ id, source_document_id: params.id, target_document_id: targetId, relationship_type: relationshipType }, { status: 201 });
+  return json(
+    {
+      id,
+      source_document_id: params.id,
+      target_document_id: targetId,
+      relationship_type: relationshipType
+    },
+    { status: 201 }
+  );
 };

@@ -69,7 +69,12 @@ export const GET: RequestHandler = async ({ params, locals, platform }) => {
       .all()
   ]);
 
-  return json({ document, relationships: relationships.results, versions: versions.results, pages: pages.results });
+  return json({
+    document,
+    relationships: relationships.results,
+    versions: versions.results,
+    pages: pages.results
+  });
 };
 
 export const PATCH: RequestHandler = async ({ params, request, locals, platform }) => {
@@ -77,7 +82,10 @@ export const PATCH: RequestHandler = async ({ params, request, locals, platform 
     return json({ error: 'Authentication required.' }, { status: 401 });
   }
   if (!['owner', 'administrator', 'editor'].includes(locals.user.role)) {
-    return json({ error: 'You do not have permission to edit document metadata.' }, { status: 403 });
+    return json(
+      { error: 'You do not have permission to edit document metadata.' },
+      { status: 403 }
+    );
   }
 
   const db = platform?.env?.DB;
@@ -140,7 +148,10 @@ export const PATCH: RequestHandler = async ({ params, request, locals, platform 
   const legalStatus = data.legal_status;
   if (legalStatus !== undefined) {
     if (!['owner', 'administrator'].includes(locals.user.role)) {
-      return json({ error: 'Only an owner or administrator can change legal status.' }, { status: 403 });
+      return json(
+        { error: 'Only an owner or administrator can change legal status.' },
+        { status: 403 }
+      );
     }
     if (typeof legalStatus !== 'string' || !legalStatuses.has(legalStatus)) {
       return json({ error: 'Unsupported legal status.' }, { status: 400 });
@@ -155,7 +166,10 @@ export const PATCH: RequestHandler = async ({ params, request, locals, platform 
         )
         .bind(params.id)
         .all();
-      if ((source.results[0] as { verification_status?: string } | undefined)?.verification_status !== 'verified') {
+      if (
+        (source.results[0] as { verification_status?: string } | undefined)?.verification_status !==
+        'verified'
+      ) {
         return json(
           { error: 'Verify the official source before assigning an operative legal status.' },
           { status: 409 }
@@ -203,7 +217,12 @@ export const PATCH: RequestHandler = async ({ params, request, locals, platform 
       'document.updated',
       'document',
       params.id,
-      JSON.stringify({ fields: [...metadataFields.filter((field) => field in data), ...(legalStatus !== undefined ? ['legal_status'] : [])] })
+      JSON.stringify({
+        fields: [
+          ...metadataFields.filter((field) => field in data),
+          ...(legalStatus !== undefined ? ['legal_status'] : [])
+        ]
+      })
     )
     .run();
 

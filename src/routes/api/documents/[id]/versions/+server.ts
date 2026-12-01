@@ -32,7 +32,10 @@ export const POST: RequestHandler = async ({ params, request, locals, platform }
   const changeSummary = typeof data.change_summary === 'string' ? data.change_summary.trim() : '';
 
   if (!versionLabel || versionLabel.length > 120) {
-    return json({ error: 'Version label is required and must be 120 characters or fewer.' }, { status: 400 });
+    return json(
+      { error: 'Version label is required and must be 120 characters or fewer.' },
+      { status: 400 }
+    );
   }
   if (
     (versionDate && !isDate(versionDate)) ||
@@ -42,7 +45,10 @@ export const POST: RequestHandler = async ({ params, request, locals, platform }
     return json({ error: 'Version dates must use YYYY-MM-DD format.' }, { status: 400 });
   }
   if (effectiveFrom && effectiveTo && effectiveFrom > effectiveTo) {
-    return json({ error: 'Effective-to date cannot be earlier than effective-from date.' }, { status: 400 });
+    return json(
+      { error: 'Effective-to date cannot be earlier than effective-from date.' },
+      { status: 400 }
+    );
   }
   if (!['unverified', 'current', 'superseded', 'historical'].includes(status)) {
     return json({ error: 'Unsupported version status.' }, { status: 400 });
@@ -65,7 +71,10 @@ export const POST: RequestHandler = async ({ params, request, locals, platform }
       .bind(amendingDocumentId)
       .all();
     if (amendment.results.length === 0) {
-      return json({ error: 'The linked instrument must be an existing amendment document.' }, { status: 400 });
+      return json(
+        { error: 'The linked instrument must be an existing amendment document.' },
+        { status: 400 }
+      );
     }
     const relationship = await db
       .prepare(
@@ -75,7 +84,9 @@ export const POST: RequestHandler = async ({ params, request, locals, platform }
       .all();
     if (relationship.results.length === 0) {
       return json(
-        { error: 'Link the amendment to this parent instrument before adding it to version history.' },
+        {
+          error: 'Link the amendment to this parent instrument before adding it to version history.'
+        },
         { status: 409 }
       );
     }
@@ -90,8 +101,14 @@ export const POST: RequestHandler = async ({ params, request, locals, platform }
       )
       .bind(params.id)
       .all();
-    if ((source.results[0] as { verification_status?: string } | undefined)?.verification_status !== 'verified') {
-      return json({ error: 'Verify the official source before marking a version current.' }, { status: 409 });
+    if (
+      (source.results[0] as { verification_status?: string } | undefined)?.verification_status !==
+      'verified'
+    ) {
+      return json(
+        { error: 'Verify the official source before marking a version current.' },
+        { status: 409 }
+      );
     }
   }
 
@@ -123,7 +140,11 @@ export const POST: RequestHandler = async ({ params, request, locals, platform }
       'document.version_created',
       'document_version',
       id,
-      JSON.stringify({ document_id: params.id, status, amending_document_id: amendingDocumentId || null })
+      JSON.stringify({
+        document_id: params.id,
+        status,
+        amending_document_id: amendingDocumentId || null
+      })
     )
     .run();
 
