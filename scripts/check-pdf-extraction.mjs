@@ -36,14 +36,15 @@ assert.equal(manifest.schemaVersion, 1);
 assert.equal(manifest.pages.length, 2);
 assert.equal(manifest.extraction.extractorVersions.pdftotext, '24.02.0');
 assert.throws(
-  () => buildManifest({
-    filename: 'bad.pdf',
-    checksum: '0'.repeat(64),
-    pageCount: 2,
-    ocrLanguage: 'eng',
-    extractorVersions: {},
-    pages: [{ pageNumber: 2, text: '', method: 'unknown', confidence: null }]
-  }),
+  () =>
+    buildManifest({
+      filename: 'bad.pdf',
+      checksum: '0'.repeat(64),
+      pageCount: 2,
+      ocrLanguage: 'eng',
+      extractorVersions: {},
+      pages: [{ pageNumber: 2, text: '', method: 'unknown', confidence: null }]
+    }),
   /exactly one ordered entry/
 );
 
