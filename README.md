@@ -2,7 +2,7 @@
 
 **Every Regulation. One Knowledge Base.**
 
-StillLex is a private-team legal and regulatory knowledge repository for Sikkim's liquor-regulatory framework. It is designed to organise Acts, Rules, amendments, Gazette notifications, circulars and departmental orders in one searchable workspace.
+StillLex is a private-team legal and regulatory knowledge repository for Sikkim's liquor-regulatory framework. It organises Acts, Rules, amendments, Gazette notifications, circulars and departmental orders in one searchable workspace.
 
 ## Product decisions
 
@@ -12,22 +12,52 @@ StillLex is a private-team legal and regulatory knowledge repository for Sikkim'
 - **Format:** Responsive web application
 - **Design direction:** Editorial Warm — warm ivory surfaces, ink typography and restrained bronze accents
 
-## Planned technology
+## Zero-budget operating policy
+
+This project has no allocated funding. All implementation and deployment decisions must stay within free-tier allowances and use open-source software.
+
+- Cloudflare Workers Free for application hosting.
+- Cloudflare D1 Free for structured metadata and SQLite FTS5 search.
+- R2 is optional and is not configured. Do not activate a paid plan, add-on or payment commitment to enable it.
+- Until a no-cost private file-storage option is available, catalogue official document URLs and metadata; do not store PDF binaries in D1.
+- No paid AI, OCR, search, identity, observability or custom-domain services.
+
+## Technology
 
 - SvelteKit 3, Svelte 5 and TypeScript
-- Cloudflare Workers
-- Cloudflare D1 for structured metadata and search indexing
-- Cloudflare R2 for original documents and extracted assets
-- Full-text search with SQLite FTS5
+- Vite 8 and Tailwind CSS 4
+- Cloudflare Workers and D1
+- SQLite FTS5 for full-text search
 
-## Project status
+## Current implementation status
 
-The repository has been initialized. Phase 0 (source inventory and requirements validation) and Phase 1 (application foundation) are next. No legal source documents are bundled in this repository; production source files must be stored in private application storage with provenance and access controls.
+- Responsive Editorial Warm application shell is in place.
+- Free-tier D1 database `stilllex-db` is provisioned in APAC.
+- Initial schema and FTS maintenance migrations are applied and tracked.
+- Authenticated FTS5 search endpoint and search interface are implemented.
+- Source register, source verification, document catalogue, audited metadata editing, document detail and amendment-link workflows are implemented.
+- Search interface includes keyword, type, legal-status and publication date-range filters with paginated results.
+- Source verification records reviewer notes; document version history can be recorded and reviewed.
+- Migration `0004_document_relationships.sql` is applied and recorded in D1.
+- Access JWT validation and D1 team allowlisting are implemented; the Access application still needs to be enabled and configured.
+- No production deployment has been performed.
+- No official legal source documents have been imported yet.
 
 ## Development
 
-The application scaffold and exact setup commands will be documented as the foundation is added.
+Requirements: Node.js 22.17 or later.
 
-## Security note
+```sh
+npm install
+npm run dev
+npm run check
+npm run build
+```
 
-The GitHub repository is currently public. Do not commit confidential records, uploaded legal documents, credentials, environment files, or private team data here. Application access controls and private document storage are separate from repository visibility.
+## Legal-source integrity
+
+No legal source documents are bundled in this repository. Every catalogue record must preserve its official source URL, retrieval date, publication date, effective date, issuing authority and verification status where available. OCR text is a search aid, not authoritative legal text. Do not mark an instrument current until its amendment and supersession history has been reviewed.
+
+## Security
+
+The GitHub repository is currently public. Do not commit confidential records, original legal documents intended for private use, credentials, environment files or private team data. Authentication and server-side role enforcement must be completed before any real legal records are made available.
