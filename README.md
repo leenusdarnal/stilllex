@@ -45,10 +45,10 @@ This project has no allocated funding. All implementation and deployment decisio
 
 ## Development
 
-Requirements: Node.js 22.17 or later.
+Requirements: Node.js 22.23.5 and npm 10.9.9 (see `.node-version` and `packageManager` in `package.json`).
 
 ```sh
-npm install
+npm ci
 npm run dev
 npm run check
 npm run build
