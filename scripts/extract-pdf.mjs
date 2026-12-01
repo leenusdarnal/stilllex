@@ -2,7 +2,7 @@
 import { execFile as execFileCallback } from 'node:child_process';
 import { promisify } from 'node:util';
 import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import {
   buildManifest,
@@ -27,6 +27,11 @@ async function run(command, args, maxBuffer = 16 * 1024 * 1024) {
   return result.stdout;
 }
 
+async function version(command, args) {
+  const result = await execFile(command, args, { encoding: 'utf8' });
+  return [result.stdout, result.stderr].join('\n').trim().split('\n')[0] || 'unknown';
+}
+
 async function main() {
   if (!inputArg || !outputArg || options.some((value) => !value.startsWith('--ocr-lang='))) {
     throw new Error(
@@ -41,6 +46,12 @@ async function main() {
 
   const info = await run('pdfinfo', [input]);
   const pageCount = parsePageCount(info);
+  const extractorVersions = {
+    pdfinfo: await version('pdfinfo', ['-v']),
+    pdftotext: await version('pdftotext', ['-v']),
+    pdftoppm: await version('pdftoppm', ['-v']),
+    tesseract: await version('tesseract', ['--version'])
+  };
   const checksum = sha256(pdf);
   const ocrLanguage = option('ocr-lang', process.env.STILLEX_OCR_LANG ?? 'eng');
 
@@ -96,7 +107,8 @@ async function main() {
     checksum,
     pageCount,
     pages,
-    ocrLanguage
+    ocrLanguage,
+    extractorVersions
   });
 
   await writeFile(output, `${JSON.stringify(manifest, null, 2)}\n`, { flag: 'wx' });
