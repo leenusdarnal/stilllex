@@ -16,7 +16,10 @@ assert.equal(parsePageCount('Title: test\nPages: 12\nPage size: A4'), 12);
 assert.throws(() => parsePageCount('Pages: 0'), /between 1 and 500/);
 assert.equal(normaliseExtractedText('one\r\ntwo\u0000\n\n\nthree'), 'one\ntwo\n\nthree');
 assert.equal(shouldUseOcr('tiny text'), true);
-assert.equal(shouldUseOcr('This is enough extracted text for a normal page of a Gazette document.'), false);
+assert.equal(
+  shouldUseOcr('This is enough extracted text for a normal page of a Gazette document.'),
+  false
+);
 
 const manifest = buildManifest({
   filename: 'gazette.pdf',
