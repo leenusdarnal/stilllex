@@ -1,9 +1,9 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
+import { canEditCatalogue } from '$lib/server/permissions';
 
 const sourceTypes = new Set(['gazette', 'department_portal', 'manual_upload', 'other_official']);
 
-const canEdit = (role: string) => ['owner', 'administrator', 'editor'].includes(role);
 
 const isOfficialHttpsUrl = (value: string) => {
   try {
@@ -45,7 +45,7 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
   if (!locals.user) {
     return json({ error: 'Authentication required.' }, { status: 401 });
   }
-  if (!canEdit(locals.user.role)) {
+  if (!canEditCatalogue(locals.user.role)) {
     return json({ error: 'You do not have permission to add source records.' }, { status: 403 });
   }
 
