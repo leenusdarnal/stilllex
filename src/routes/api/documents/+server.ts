@@ -75,7 +75,13 @@ export const GET: RequestHandler = async ({ url, locals, platform }) => {
     .bind(...values, limit, offset)
     .all();
 
-  return json({ documents: result.results, limit, offset });
+  const count = await db
+    .prepare(`SELECT COUNT(*) AS total FROM documents d ${where}`)
+    .bind(...values)
+    .all();
+  const total = Number((count.results[0] as { total?: number } | undefined)?.total ?? 0);
+
+  return json({ documents: result.results, limit, offset, total });
 };
 
 export const POST: RequestHandler = async ({ request, locals, platform }) => {
