@@ -33,7 +33,7 @@ StillLex must remain operable without project funding. The implementation will u
 - [x] Add authenticated source and document catalogue APIs.
 - [x] Capture source URL, retrieval time, publication date, effective date and issuing authority.
 - [x] Add document detail views with provenance and source verification status.
-- [x] Add owner/administrator source verification and an audited document metadata editing interface/API.
+- [x] Add owner/administrator source verification with appended reviewer notes and an audited document metadata editing interface/API.
 - [x] Keep original PDFs at their official source URLs; no paid storage or D1 binary storage.
 - [x] Prevent duplicate source URLs and duplicate document title/reference/date records.
 - [ ] Add safe metadata version snapshots when records are edited.
