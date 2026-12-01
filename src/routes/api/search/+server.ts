@@ -123,5 +123,23 @@ export const GET: RequestHandler = async ({ url, locals, platform }) => {
   }
 
   const result = await statement.all();
-  return json({ results: result.results, limit, offset });
+  const countStatement =
+    terms.length > 0
+      ? db
+          .prepare(
+            `SELECT COUNT(*) AS total FROM document_search_fts f
+             JOIN documents d ON d.id = f.document_id
+             WHERE ${['document_search_fts MATCH ?', ...conditions].join(' AND ')}`
+          )
+          .bind(
+            terms.map((term) => `"${term.replaceAll('"', '""')}"*`).join(' AND '),
+            ...values
+          )
+      : db
+          .prepare(`SELECT COUNT(*) AS total FROM documents d ${conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : ''}`)
+          .bind(...values);
+  const count = await countStatement.all();
+  const total = Number((count.results[0] as { total?: number } | undefined)?.total ?? 0);
+
+  return json({ results: result.results, limit, offset, total });
 };
