@@ -1,0 +1,13 @@
+node_modules
+.svelte-kit
+.output
+.vercel
+.wrangler
+.dev.vars
+.env
+.env.*
+!.env.example
+.DS_Store
+coverage
+dist
+build
