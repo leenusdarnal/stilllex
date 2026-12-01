@@ -30,31 +30,34 @@ StillLex must remain operable without project funding. The implementation will u
 
 ## Phase 2 — Document catalogue and provenance
 
-- Build a catalogue for official-source document records and metadata.
-- Capture source URL, retrieval time, checksum where available, publication date, effective date and issuing authority.
-- Add document detail pages with source provenance and verification status.
-- Keep original PDFs at their official source URLs until a genuinely free private object-storage option is available.
-- Add duplicate detection and safe metadata version handling.
+- [x] Add authenticated source and document catalogue APIs.
+- [x] Capture source URL, retrieval time, publication date, effective date and issuing authority.
+- [x] Add document detail views with provenance and source verification status.
+- [x] Add owner/administrator source verification and audited metadata editing APIs.
+- [x] Keep original PDFs at their official source URLs; no paid storage or D1 binary storage.
+- [ ] Add duplicate detection and safe metadata version handling.
 
 **Exit criteria:** an authorised editor can create a source record, a reviewer can verify its metadata, and readers can access records only after authentication.
 
 ## Phase 3 — Search
 
-- Extract text from digitally generated PDFs and use open-source OCR fallback where feasible.
-- Store page-level extracted text and extraction provenance in D1 within quota limits.
-- Index title, reference number, section/rule text and page text with D1 FTS5.
-- Add exact phrase, keyword, document type, date and legal-status filters.
-- Return page-level snippets and link to the official original PDF.
+- [x] Index title, reference number, subject and page text with D1 FTS5.
+- [x] Add keyword, document type and legal-status filters to the search API and UI.
+- [x] Return page-level snippets and document/page references.
+- [ ] Add date-range controls to the search UI (API parameters are available).
+- [ ] Extract text from digitally generated PDFs and add an open-source OCR fallback.
+- [ ] Store extracted page text and extraction provenance in D1 within quota limits.
 
 **Exit criteria:** a verified test corpus produces repeatable, relevant search results with correct document and page references.
 
 ## Phase 4 — Legal status and amendment history
 
-- Represent each amending instrument as a separate document.
-- Link amended instruments to their parent Act/Rule.
-- Track publication date separately from effective date.
-- Display current, amended, superseded, historical and repealed status with provenance.
-- Add document-to-document relationships and change summaries.
+- [x] Represent each amending instrument as a separate document record.
+- [x] Track publication date separately from effective date.
+- [x] Add explicit, audited relationships between legal instruments.
+- [x] Separate source verification from legal status; require verified provenance before assigning an operative status.
+- [ ] Add a complete version timeline and change summaries.
+- [ ] Review the full amendment and supersession chain before marking any instrument current.
 
 **Exit criteria:** users can trace a principal instrument and its amendment chain without overwriting the original source.
 
