@@ -116,7 +116,7 @@
           </div>
         </article>
 
-        <aside class="source-card" id="gazette">
+        <aside class="source-card" id="source-integrity">
           <span class="section-kicker">SOURCE INTEGRITY</span>
           <h2>Built on verifiable records.</h2>
           <p>Every document will retain its source, publication details, version history and verification status.</p>
