@@ -65,36 +65,38 @@ export const POST: RequestHandler = async ({ params, request, locals, platform }
 
   const id = crypto.randomUUID();
   try {
-    await db
-      .prepare(
-        'INSERT INTO document_relationships (id, source_document_id, target_document_id, relationship_type, notes, created_by) VALUES (?, ?, ?, ?, ?, ?)'
-      )
-      .bind(id, params.id, targetId, relationshipType, notes || null, locals.user.id)
-      .run();
-  } catch {
-    return json(
-      { error: 'This relationship may already exist. Check the document history.' },
-      { status: 409 }
-    );
+    await db.batch([
+      db
+        .prepare(
+          'INSERT INTO document_relationships (id, source_document_id, target_document_id, relationship_type, notes, created_by) VALUES (?, ?, ?, ?, ?, ?)'
+        )
+        .bind(id, params.id, targetId, relationshipType, notes || null, locals.user.id),
+      db
+        .prepare(
+          'INSERT INTO audit_events (id, actor_user_id, action, entity_type, entity_id, metadata_json) VALUES (?, ?, ?, ?, ?, ?)'
+        )
+        .bind(
+          crypto.randomUUID(),
+          locals.user.id,
+          'document.relationship_created',
+          'document_relationship',
+          id,
+          JSON.stringify({
+            source_document_id: params.id,
+            target_document_id: targetId,
+            relationship_type: relationshipType
+          })
+        )
+    ]);
+  } catch (error) {
+    if (error instanceof Error && /unique constraint/i.test(error.message)) {
+      return json(
+        { error: 'This relationship already exists. Check the document history.' },
+        { status: 409 }
+      );
+    }
+    throw error;
   }
-
-  await db
-    .prepare(
-      'INSERT INTO audit_events (id, actor_user_id, action, entity_type, entity_id, metadata_json) VALUES (?, ?, ?, ?, ?, ?)'
-    )
-    .bind(
-      crypto.randomUUID(),
-      locals.user.id,
-      'document.relationship_created',
-      'document_relationship',
-      id,
-      JSON.stringify({
-        source_document_id: params.id,
-        target_document_id: targetId,
-        relationship_type: relationshipType
-      })
-    )
-    .run();
 
   return json(
     {
