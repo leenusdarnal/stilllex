@@ -84,6 +84,7 @@
   let sourceUrl = $state('');
   let sourceType = $state('gazette');
   let sourceNotes = $state('');
+  let sourceReviewNote = $state('');
   let docTitle = $state('');
   let docType = $state('act');
   let docSource = $state('');
@@ -254,9 +255,10 @@
     try {
       await api(`/api/sources/${encodeURIComponent(source.id)}`, {
         method: 'PATCH',
-        body: JSON.stringify({ verification_status: status })
+        body: JSON.stringify({ verification_status: status, notes: sourceReviewNote || undefined })
       });
       notice = `Source marked ${status.replace('_', ' ')}.`;
+      sourceReviewNote = '';
       await loadWorkspace();
       if (selected) await openDocument(selected.document.id);
     } catch (cause) {
@@ -486,6 +488,7 @@
           <div class="results-list">{#each searchResults as result}<button class="result-card" onclick={() => openDocument(result.id)}><div class="result-meta"><span>{humanize(result.document_type)}</span><span>{result.page_number ? `Page ${result.page_number}` : 'Document record'}</span><span>{humanize(result.legal_status)}</span></div><h3>{result.title}</h3><p>{result.snippet || result.subject || 'No extracted page text is available. Open the record for source details.'}</p><small>{result.reference_number || 'No reference number'} · {formatDate(result.publication_date)}</small></button>{:else}<div class="empty-state large"><span class="empty-state-icon">⌕</span><strong>{searchTerm ? 'No matching results.' : 'Search is ready.'}</strong><p>{searchTerm ? 'Try a different term or remove one of the filters.' : 'Enter a keyword, rule number or Gazette reference above.'}</p></div>{/each}</div>
         {:else if activeView === 'sources'}
           <section class="view-heading"><div><span class="section-kicker">PROVENANCE REGISTER</span><h1>Official <em>sources.</em></h1><p>Record the exact official URL and verify the source before assigning an operative legal status.</p></div>{#if canEdit}<button class="primary-button" onclick={() => (showSourceForm = true)}>＋ Add source</button>{/if}</section>
+          {#if canReview}<div class="review-note-bar"><label>Review note (optional)<input bind:value={sourceReviewNote} maxlength="2000" placeholder="Reason for verification, rejection or follow-up…" /></label><small>Appended to the source record when you verify or reject it.</small></div>{/if}
           <div class="source-list">{#each sources as source}<article class="source-row"><div class="source-main"><strong>{source.source_name}</strong><a href={source.source_url} target="_blank" rel="noopener noreferrer">{source.source_url} ↗</a><small>{humanize(source.source_type)} · Retrieved {formatDate(source.retrieved_at)}</small>{#if source.notes}<p>{source.notes}</p>{/if}</div><div class="source-actions"><span class="status-tag">{humanize(source.verification_status)}</span>{#if canReview && source.verification_status !== 'verified'}<button class="small-action" onclick={() => verifySource(source, 'verified')}>Verify</button>{/if}{#if canReview && source.verification_status !== 'rejected'}<button class="small-action danger-action" onclick={() => verifySource(source, 'rejected')}>Reject</button>{/if}</div></article>{:else}<div class="empty-state large"><span class="empty-state-icon">＋</span><strong>No sources registered yet.</strong><p>Add official Sikkim Government or NIC source pages to begin the catalogue.</p></div>{/each}</div>
         {:else if activeView === 'detail' && selected}
           <div class="detail-back"><button class="text-action" onclick={() => (activeView = 'library')}>← Back to library</button></div>
