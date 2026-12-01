@@ -32,7 +32,12 @@ export const GET: RequestHandler = async ({ url, locals, platform }) => {
   if (type && !documentTypes.has(type)) {
     return json({ error: 'Unsupported document type.' }, { status: 400 });
   }
-  if (status && !['current', 'amended', 'superseded', 'historical', 'repealed', 'draft', 'unverified'].includes(status)) {
+  if (
+    status &&
+    !['current', 'amended', 'superseded', 'historical', 'repealed', 'draft', 'unverified'].includes(
+      status
+    )
+  ) {
     return json({ error: 'Unsupported legal status.' }, { status: 400 });
   }
 
@@ -101,18 +106,23 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
     typeof data.reference_number === 'string' ? data.reference_number.trim() : '';
   const publicationDate =
     typeof data.publication_date === 'string' ? data.publication_date.trim() : '';
-  const effectiveDate =
-    typeof data.effective_date === 'string' ? data.effective_date.trim() : '';
+  const effectiveDate = typeof data.effective_date === 'string' ? data.effective_date.trim() : '';
   const issuingAuthority =
     typeof data.issuing_authority === 'string' ? data.issuing_authority.trim() : '';
   const subject = typeof data.subject === 'string' ? data.subject.trim() : '';
   const language = typeof data.language === 'string' ? data.language.trim() : 'English';
 
   if (!title || title.length > 240) {
-    return json({ error: 'Document title is required and must be 240 characters or fewer.' }, { status: 400 });
+    return json(
+      { error: 'Document title is required and must be 240 characters or fewer.' },
+      { status: 400 }
+    );
   }
   if (shortTitle.length > 160 || referenceNumber.length > 120) {
-    return json({ error: 'Short title or reference number exceeds the allowed length.' }, { status: 400 });
+    return json(
+      { error: 'Short title or reference number exceeds the allowed length.' },
+      { status: 400 }
+    );
   }
   if (!documentTypes.has(documentType)) {
     return json({ error: 'Unsupported document type.' }, { status: 400 });
@@ -124,16 +134,24 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
     return json({ error: 'Dates must use YYYY-MM-DD format.' }, { status: 400 });
   }
   if (issuingAuthority.length > 160 || subject.length > 2000 || !language || language.length > 40) {
-    return json({ error: 'Issuing authority, subject or language exceeds the allowed length.' }, { status: 400 });
+    return json(
+      { error: 'Issuing authority, subject or language exceeds the allowed length.' },
+      { status: 400 }
+    );
   }
 
   const source = await db
-    .prepare("SELECT id FROM source_records WHERE id = ? AND verification_status != 'rejected' LIMIT 1")
+    .prepare(
+      "SELECT id FROM source_records WHERE id = ? AND verification_status != 'rejected' LIMIT 1"
+    )
     .bind(sourceRecordId)
     .all();
 
   if (source.results.length === 0) {
-    return json({ error: 'The selected source record does not exist or has been rejected.' }, { status: 400 });
+    return json(
+      { error: 'The selected source record does not exist or has been rejected.' },
+      { status: 400 }
+    );
   }
 
   const id = crypto.randomUUID();
