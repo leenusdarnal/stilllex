@@ -44,5 +44,8 @@ jobs:
       - name: Validate role authorization matrix
         run: npm run test:security
 
+      - name: Validate PDF extraction helpers
+        run: npm run test:pdf
+
       - name: Build for Cloudflare
         run: npm run build
