@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { canEditCatalogue, canSetVersionStatus } from '$lib/server/permissions';
+import { canEditCatalogue, canSetVersionStatus } from '../../../../../lib/server/permissions';
 
 const isDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);
 
