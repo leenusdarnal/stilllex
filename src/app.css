@@ -291,3 +291,12 @@ tr:last-child td { border-bottom: 0; }
 @media (max-width: 480px) {
   .pagination-row { align-items: flex-start; flex-direction: column; }
 }
+
+.version-list { display: flex; flex-direction: column; }
+.version-list article { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; padding: 12px 0; border-bottom: 1px solid #eae7df; }
+.version-list article:last-child { border-bottom: 0; }
+.version-list article > div { display: flex; flex-direction: column; gap: 5px; }
+.version-list strong { color: #505348; font-family: var(--serif); font-size: 14px; font-weight: 500; }
+.version-list span { color: #8d785c; font-size: 9px; text-transform: capitalize; }
+.version-list small { color: #929084; font-size: 9px; }
+.version-list p { width: 100%; margin: 0; color: #77796f; font-size: 10px; line-height: 1.6; }
