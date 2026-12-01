@@ -415,7 +415,7 @@
             <div class="section-heading-row"><div><span class="section-kicker">THE COLLECTION</span><h2>Browse by document type</h2></div><button class="text-action" onclick={() => (activeView = 'library')}>View library ↗</button></div>
             <div class="collection-grid">
               {#each [{type:'act',number:'01',title:'Acts & legislation',description:'Principal Acts and enabling legislation'},{type:'rule',number:'02',title:'Rules & regulations',description:'Rules, regulations and amendments'},{type:'gazette_notification',number:'03',title:'Gazette notifications',description:'Official notifications and corrigenda'},{type:'circular',number:'04',title:'Circulars & orders',description:'Departmental directions and instructions'}] as item}
-                <button class="collection-card" onclick={() => { filterType = item.type; activeView = 'library'; }}>
+                <button class="collection-card" onclick={() => { filterType = item.type; filterStatus = ''; documentOffset = 0; activeView = 'library'; loadWorkspace(); }}>
                   <div class="collection-card-top"><span class="collection-number">{item.number}</span><span class="collection-arrow">↗</span></div>
                   <h3>{item.title}</h3><p>{item.description}</p>
                   <div class="collection-card-bottom"><span class="status-dot"></span>{documents.filter((doc) => doc.document_type === item.type).length} records</div>
