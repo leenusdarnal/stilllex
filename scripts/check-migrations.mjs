@@ -86,6 +86,37 @@ try {
       '2026-12-01T00:00:00.000Z'
     );
 
+  database
+    .prepare(
+      `INSERT INTO document_pages (
+        id, document_id, page_number, extracted_text, extraction_method,
+        source_checksum_sha256, extractor_name, extractor_version, extracted_at
+      )
+      SELECT lower(hex(randomblob(16))), ?, json_extract(value, '$.pageNumber'),
+        json_extract(value, '$.text'), json_extract(value, '$.method'), ?,
+        json_extract(value, '$.extractorName'), json_extract(value, '$.extractorVersion'), ?
+      FROM json_each(?)`
+    )
+    .run(
+      'document-1',
+      'b'.repeat(64),
+      '2026-12-01T00:00:00.000Z',
+      JSON.stringify([
+        {
+          pageNumber: 2,
+          text: 'Gazette extraction manifest ingestion test.',
+          method: 'native_text',
+          extractorName: 'Poppler pdftotext',
+          extractorVersion: '24.02.0'
+        }
+      ])
+    );
+
+  const jsonIngestedSearch = database
+    .prepare('SELECT COUNT(*) AS total FROM document_search_fts WHERE document_search_fts MATCH ?')
+    .get('Gazette');
+  assert.equal(jsonIngestedSearch.total, 1, 'Manifest JSON ingestion must update the FTS index');
+
   const searchBefore = database
     .prepare('SELECT COUNT(*) AS total FROM document_search_fts WHERE document_search_fts MATCH ?')
     .get('Breweries');
