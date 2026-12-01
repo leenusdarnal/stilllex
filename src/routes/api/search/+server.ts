@@ -133,10 +133,7 @@ export const GET: RequestHandler = async ({ url, locals, platform }) => {
          JOIN documents d ON d.id = f.document_id
          WHERE ${countWhere}`
       )
-      .bind(
-        terms.map((term) => `"${term.replaceAll('"', '""')}"*`).join(' AND '),
-        ...values
-      )
+      .bind(terms.map((term) => `"${term.replaceAll('"', '""')}"*`).join(' AND '), ...values)
       .all();
     countResults = count.results;
   } else {
