@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { validateExtractionManifest } from '../src/lib/server/extraction-manifest.ts';
 import {
   buildManifest,
   parsePageCount,
@@ -35,6 +36,16 @@ const manifest = buildManifest({
 assert.equal(manifest.schemaVersion, 1);
 assert.equal(manifest.pages.length, 2);
 assert.equal(manifest.extraction.extractorVersions.pdftotext, '24.02.0');
+const validated = validateExtractionManifest(manifest);
+assert.equal(validated.source.pageCount, 2);
+assert.throws(
+  () => validateExtractionManifest({ ...manifest, source: { ...manifest.source, filename: '../unsafe.pdf' } }),
+  /filename is invalid/
+);
+assert.throws(
+  () => validateExtractionManifest({ ...manifest, pages: [manifest.pages[1], manifest.pages[0]] }),
+  /page 1 is invalid/
+);
 assert.throws(
   () =>
     buildManifest({
