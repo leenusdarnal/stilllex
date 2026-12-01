@@ -300,3 +300,5 @@ tr:last-child td { border-bottom: 0; }
 .version-list span { color: #8d785c; font-size: 9px; text-transform: capitalize; }
 .version-list small { color: #929084; font-size: 9px; }
 .version-list p { width: 100%; margin: 0; color: #77796f; font-size: 10px; line-height: 1.6; }
+
+dialog.modal { position: relative; margin: 0; }
