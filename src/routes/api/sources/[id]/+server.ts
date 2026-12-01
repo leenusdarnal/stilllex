@@ -49,26 +49,25 @@ export const PATCH: RequestHandler = async ({ params, request, locals, platform 
     return json({ error: 'Source record not found.' }, { status: 404 });
   }
 
-  await db
-    .prepare(
-      "UPDATE source_records SET verification_status = ?, notes = CASE WHEN ? IS NULL THEN notes WHEN notes IS NULL OR notes = '' THEN ? ELSE notes || char(10) || ? END WHERE id = ?"
-    )
-    .bind(status, notes, notes, notes, params.id)
-    .run();
-
-  await db
-    .prepare(
-      'INSERT INTO audit_events (id, actor_user_id, action, entity_type, entity_id, metadata_json) VALUES (?, ?, ?, ?, ?, ?)'
-    )
-    .bind(
-      crypto.randomUUID(),
-      locals.user.id,
-      'source.verification_changed',
-      'source_record',
-      params.id,
-      JSON.stringify({ verification_status: status })
-    )
-    .run();
+  await db.batch([
+    db
+      .prepare(
+        "UPDATE source_records SET verification_status = ?, notes = CASE WHEN ? IS NULL THEN notes WHEN notes IS NULL OR notes = '' THEN ? ELSE notes || char(10) || ? END WHERE id = ?"
+      )
+      .bind(status, notes, notes, notes, params.id),
+    db
+      .prepare(
+        'INSERT INTO audit_events (id, actor_user_id, action, entity_type, entity_id, metadata_json) VALUES (?, ?, ?, ?, ?, ?)'
+      )
+      .bind(
+        crypto.randomUUID(),
+        locals.user.id,
+        'source.verification_changed',
+        'source_record',
+        params.id,
+        JSON.stringify({ verification_status: status })
+      )
+  ]);
 
   return json({ id: params.id, verification_status: status });
 };
