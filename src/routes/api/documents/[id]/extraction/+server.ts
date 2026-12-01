@@ -10,7 +10,10 @@ export const POST: RequestHandler = async ({ params, request, locals, platform }
     return json({ error: 'Authentication required.' }, { status: 401 });
   }
   if (!canEditCatalogue(locals.user.role)) {
-    return json({ error: 'You do not have permission to import extracted document text.' }, { status: 403 });
+    return json(
+      { error: 'You do not have permission to import extracted document text.' },
+      { status: 403 }
+    );
   }
 
   const db = platform?.env?.DB;
@@ -20,7 +23,10 @@ export const POST: RequestHandler = async ({ params, request, locals, platform }
 
   const contentLength = Number(request.headers.get('content-length') ?? 0);
   if (contentLength > MAX_REQUEST_BYTES) {
-    return json({ error: 'Extraction manifest exceeds the 1.8 MB request limit.' }, { status: 413 });
+    return json(
+      { error: 'Extraction manifest exceeds the 1.8 MB request limit.' },
+      { status: 413 }
+    );
   }
 
   const body = await request.text();
@@ -80,7 +86,11 @@ export const POST: RequestHandler = async ({ params, request, locals, platform }
   const storedChecksums = [document.checksum_sha256, document.source_checksum_sha256].filter(
     (checksum): checksum is string => typeof checksum === 'string' && checksum.length > 0
   );
-  if (storedChecksums.some((checksum) => checksum.toLowerCase() !== manifest.source.sha256.toLowerCase())) {
+  if (
+    storedChecksums.some(
+      (checksum) => checksum.toLowerCase() !== manifest.source.sha256.toLowerCase()
+    )
+  ) {
     return json(
       { error: 'Manifest checksum does not match the registered source/document PDF checksum.' },
       { status: 409 }
