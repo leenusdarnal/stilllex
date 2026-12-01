@@ -1,5 +1,15 @@
 # StillLex implementation roadmap
 
+## Budget and deployment constraints
+
+StillLex must remain operable without project funding. The implementation will use free-tier infrastructure and open-source dependencies only. No paid plan, add-on, AI API, custom domain purchase or usage-based service may be enabled without explicit approval.
+
+- Cloudflare Workers Free and D1 Free are the initial runtime and database.
+- R2 is optional, not a prerequisite. Do not activate a paid subscription or payment method to enable it.
+- Until free object storage is available, retain official source URLs and document metadata; do not store PDF binaries in D1.
+- Search uses SQLite FTS5. No paid embeddings, hosted search or AI services.
+- Keep usage within free quotas and fail safely rather than incur charges.
+
 ## Phase 0 — Source and requirements validation
 
 - Inventory Sikkim Acts, Rules, Regulations, Gazette notifications, circulars and orders.
@@ -13,30 +23,30 @@
 
 - Establish SvelteKit 3, Svelte 5, TypeScript, Vite 8 and Tailwind CSS 4.
 - Establish the Editorial Warm application shell and responsive navigation.
-- Define Cloudflare Worker, D1 and R2 bindings.
+- Configure Cloudflare Workers and D1; keep R2 unbound until a no-cost activation path is confirmed.
 - Add initial database schema and CI quality gates.
 
-**Exit criteria:** application builds for Cloudflare, responsive shell reviewed, schema migration applies locally and CI is green.
+**Exit criteria:** application builds for Cloudflare, responsive shell reviewed, schema migration is tracked and CI is green.
 
-## Phase 2 — Document repository
+## Phase 2 — Document catalogue and provenance
 
-- Build authenticated document upload and metadata entry.
-- Store original PDFs privately in R2.
-- Capture source URL, source retrieval time, checksum, publication date, effective date and issuing authority.
-- Add document preview/download with server-side authorization.
-- Add duplicate detection and safe re-upload/version handling.
+- Build a catalogue for official-source document records and metadata.
+- Capture source URL, retrieval time, checksum where available, publication date, effective date and issuing authority.
+- Add document detail pages with source provenance and verification status.
+- Keep original PDFs at their official source URLs until a genuinely free private object-storage option is available.
+- Add duplicate detection and safe metadata version handling.
 
-**Exit criteria:** a team editor can upload a source document, a reviewer can verify its metadata, and a reader can access it only after authorization.
+**Exit criteria:** an authorised editor can create a source record, a reviewer can verify its metadata, and readers can access records only after authentication.
 
 ## Phase 3 — Search
 
-- Extract text from digitally generated PDFs and run OCR fallback for scans.
-- Store page-level extracted text and extraction provenance.
+- Extract text from digitally generated PDFs and use open-source OCR fallback where feasible.
+- Store page-level extracted text and extraction provenance in D1 within quota limits.
 - Index title, reference number, section/rule text and page text with D1 FTS5.
 - Add exact phrase, keyword, document type, date and legal-status filters.
-- Return page-level snippets and open the original PDF at the matching page.
+- Return page-level snippets and link to the official original PDF.
 
-**Exit criteria:** verified test corpus produces repeatable, relevant search results with correct document and page references.
+**Exit criteria:** a verified test corpus produces repeatable, relevant search results with correct document and page references.
 
 ## Phase 4 — Legal status and amendment history
 
@@ -50,19 +60,19 @@
 
 ## Phase 5 — Team access and audit
 
-- Configure identity provider / Cloudflare Access integration.
+- Select a free authentication approach compatible with the free deployment address.
 - Enforce owner, administrator, editor and reader permissions server-side.
 - Add member invitation and deactivation workflows.
 - Audit uploads, metadata edits, verification, downloads and permission changes.
-- Define backup and recovery procedures.
+- Define low-cost backup and recovery procedures.
 
-**Exit criteria:** role tests pass and unauthorized users cannot access document metadata or R2 objects.
+**Exit criteria:** role tests pass and unauthorised users cannot access document metadata or source records.
 
 ## Phase 6 — Quality and release
 
 - Test real source PDFs, OCR accuracy, search ranking and page navigation.
 - Complete accessibility, keyboard, mobile and browser checks.
-- Review security headers, file validation, upload limits and private storage.
+- Review security headers, file validation, request limits and private-data handling.
 - Verify database migrations, backup/restore and deployment rollback.
 - Deploy only after all release gates pass.
 
@@ -74,3 +84,4 @@
 - Public self-registration or public document sharing.
 - A separate central-law collection.
 - Automated legal-status conclusions without human verification.
+- Paid document storage, paid OCR, paid search or paid observability.
