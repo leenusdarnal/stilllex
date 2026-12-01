@@ -70,6 +70,7 @@
   let showSourceForm = $state(false);
   let showDocumentForm = $state(false);
   let showRelationshipForm = $state(false);
+  let showVersionForm = $state(false);
   let showMetadataForm = $state(false);
   let editTitle = $state('');
   let editShortTitle = $state('');
@@ -94,6 +95,13 @@
   let relatedDocumentId = $state('');
   let relationshipType = $state('amends');
   let relationshipNotes = $state('');
+  let versionLabel = $state('');
+  let versionDate = $state('');
+  let versionEffectiveFrom = $state('');
+  let versionEffectiveTo = $state('');
+  let versionStatus = $state('unverified');
+  let versionAmendmentId = $state('');
+  let versionSummary = $state('');
 
   const canEdit = $derived(user ? ['owner', 'administrator', 'editor'].includes(user.role) : false);
   const canReview = $derived(user ? ['owner', 'administrator'].includes(user.role) : false);
@@ -269,6 +277,38 @@
       await loadWorkspace();
     } catch (cause) {
       error = cause instanceof Error ? cause.message : 'Unable to update legal status.';
+    }
+  }
+
+  async function createVersion(event: SubmitEvent) {
+    event.preventDefault();
+    if (!selected) return;
+    error = '';
+    try {
+      await api('/api/documents/' + encodeURIComponent(selected.document.id) + '/versions', {
+        method: 'POST',
+        body: JSON.stringify({
+          version_label: versionLabel,
+          version_date: versionDate,
+          effective_from: versionEffectiveFrom,
+          effective_to: versionEffectiveTo,
+          status: versionStatus,
+          amending_document_id: versionAmendmentId || null,
+          change_summary: versionSummary
+        })
+      });
+      showVersionForm = false;
+      versionLabel = '';
+      versionDate = '';
+      versionEffectiveFrom = '';
+      versionEffectiveTo = '';
+      versionStatus = 'unverified';
+      versionAmendmentId = '';
+      versionSummary = '';
+      notice = 'Version entry added and recorded in the audit log.';
+      await openDocument(selected.document.id);
+    } catch (cause) {
+      error = cause instanceof Error ? cause.message : 'Unable to add version entry.';
     }
   }
 
@@ -458,7 +498,8 @@
             {#if showRelationshipForm}<form class="inline-form" onsubmit={createRelationship}><label>Related document<select bind:value={relatedDocumentId} required><option value="">Choose a document</option>{#each documents.filter((doc) => doc.id !== selected?.document.id) as doc}<option value={doc.id}>{doc.title}</option>{/each}</select></label><label>Relationship<select bind:value={relationshipType}>{#each ['amends','amended_by','repeals','repealed_by','supersedes','superseded_by','corrects','related'] as type}<option value={type}>{humanize(type)}</option>{/each}</select></label><label>Notes<input bind:value={relationshipNotes} maxlength="1000" /></label><button class="primary-button" disabled={!relatedDocumentId}>Save link</button></form>{/if}
             {#if selected.relationships.length}<div class="relationship-list">{#each selected.relationships as relation}<button class="relationship-row" onclick={() => openDocument(relation.related_document_id)}><span><strong>{relation.related_document_title}</strong><small>{humanize(relation.relationship_type)} · {relation.relationship_direction} · {humanize(relation.related_document_type)}</small></span><span class="status-tag">{humanize(relation.related_legal_status)}</span></button>{/each}</div>{:else}<p class="muted">No amendment or related-instrument links have been recorded.</p>{/if}
           </section>
-          <section class="detail-card detail-section"><span class="section-kicker">VERSION HISTORY</span><h2>Recorded versions</h2>
+          <section class="detail-card detail-section"><div class="section-heading-row"><div><span class="section-kicker">VERSION HISTORY</span><h2>Recorded versions</h2></div>{#if canEdit}<button class="secondary-button" onclick={() => (showVersionForm = !showVersionForm)}>＋ Add version</button>{/if}</div>
+            {#if showVersionForm}<form class="inline-form version-form" onsubmit={createVersion}><label>Version label<input bind:value={versionLabel} required maxlength="120" placeholder="e.g. Original / 2026 amendment" /></label><label>Amending instrument<select bind:value={versionAmendmentId}><option value="">No linked amendment</option>{#each documents.filter((doc) => doc.document_type === 'amendment') as amendment}<option value={amendment.id}>{amendment.title}</option>{/each}</select></label><label>Version date<input type="date" bind:value={versionDate} /></label><label>Effective from<input type="date" bind:value={versionEffectiveFrom} /></label><label>Effective to<input type="date" bind:value={versionEffectiveTo} /></label><label>Status<select bind:value={versionStatus}><option value="unverified">Unverified</option><option value="current">Current</option><option value="superseded">Superseded</option><option value="historical">Historical</option></select></label><label>Change summary<input bind:value={versionSummary} maxlength="2000" /></label><button class="primary-button" disabled={busy}>Save version</button></form>{/if}
             {#if selected.versions.length}
               <div class="version-list">{#each selected.versions as version}
                 <article><div><strong>{String(version.version_label || 'Version')}</strong><small>{version.version_date ? formatDate(String(version.version_date)) : 'Date not recorded'}</small></div><div><span>{humanize(String(version.status || 'unverified'))}</span><small>Effective from {version.effective_from ? formatDate(String(version.effective_from)) : 'not recorded'}{version.effective_to ? ' · to ' + formatDate(String(version.effective_to)) : ''}</small></div>{#if version.change_summary}<p>{String(version.change_summary)}</p>{/if}</article>
