@@ -9,10 +9,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: stilllex-ci
-  cancel-in-progress: true
-
 jobs:
   quality:
     name: Type, format and production build
