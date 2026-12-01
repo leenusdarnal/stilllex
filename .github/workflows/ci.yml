@@ -41,5 +41,8 @@ jobs:
       - name: Validate database migrations and FTS history
         run: npm run test:db
 
+      - name: Validate role authorization matrix
+        run: npm run test:security
+
       - name: Build for Cloudflare
         run: npm run build
