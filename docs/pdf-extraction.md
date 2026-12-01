@@ -50,9 +50,25 @@ The output path must not already exist; choose a new path for each extraction at
 
 The original PDF is never modified. Temporary page images are removed after processing. The command does not download remote URLs, follow redirects, upload files, write to D1, or change a document's legal status.
 
+## Import the manifest
+
+After the source record has been verified in StillLex, an editor can import the manifest using the authenticated API route:
+
+```sh
+curl --fail-with-body \
+  -X POST \
+  -H 'Content-Type: application/json' \
+  --data-binary @./source.extraction.json \
+  'https://YOUR-STILLEX-HOST/api/documents/DOCUMENT_ID/extraction'
+```
+
+Run this request from an authenticated session with the appropriate StillLex access credentials. Replace the host and document ID with the actual application host and target record.
+
+The endpoint enforces a 1.8 MB request limit, validates all page numbers and text limits, requires a verified official source, and rejects a checksum that conflicts with a registered source/document checksum. It atomically replaces the document's extracted pages, stores page-level provenance, updates extraction status, and appends an audit event. Search FTS is refreshed by the existing page triggers. It does not alter legal status or source verification.
+
 ## Important limitations
 
 - OCR output is a search aid, not an authoritative legal text. Always compare it with the original PDF before relying on wording, section numbers, dates, rates or amounts.
-- The current manifest is a local intermediate artifact. Authenticated manifest ingestion, page-level D1 writes, reprocessing/version handling and a real Gazette test corpus remain subsequent work.
+- After extraction, an authorised editor can import the manifest through the authenticated document extraction endpoint. The endpoint requires a verified source, checks any registered checksum, validates page ordering and size limits, atomically replaces the page text and audit event, and refreshes FTS through database triggers. A later extraction replaces the prior page set rather than appending duplicates.
 - Tesseract language packs must be installed locally. The script does not download language data.
 - Very large or malformed PDFs can still consume significant local CPU and memory; the page and file limits are deliberate safeguards.
