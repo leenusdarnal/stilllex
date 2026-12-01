@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { canVerifySources } from '$lib/server/permissions';
+import { canVerifySources } from '../../../../lib/server/permissions';
 
 const allowedStatuses = new Set(['verified', 'rejected', 'needs_review']);
 
