@@ -34,7 +34,10 @@ This project has no allocated funding. All implementation and deployment decisio
 - Responsive Editorial Warm application shell is in place.
 - Free-tier D1 database `stilllex-db` is provisioned in APAC.
 - Initial schema and FTS maintenance migrations are applied and tracked.
-- Authenticated FTS5 search endpoint is implemented; it returns 401 until the authentication layer is configured.
+- Authenticated FTS5 search endpoint and search interface are implemented.
+- Source register, source verification, document catalogue, document detail and amendment-link workflows are implemented.
+- Migration `0004_document_relationships.sql` is applied and recorded in D1.
+- Access JWT validation and D1 team allowlisting are implemented; the Access application still needs to be enabled and configured.
 - No production deployment has been performed.
 - No official legal source documents have been imported yet.
 
