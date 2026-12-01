@@ -58,7 +58,7 @@ StillLex must remain operable without project funding. The implementation will u
 - [x] Track publication date separately from effective date.
 - [x] Add explicit, audited relationships between legal instruments.
 - [x] Separate source verification from legal status; require verified provenance before assigning an operative status.
-- [ ] Add a complete version timeline and change summaries.
+- [x] Add version-history creation and timeline display with effective dates, status, amendment references and change summaries.
 - [ ] Review the full amendment and supersession chain before marking any instrument current.
 
 **Exit criteria:** users can trace a principal instrument and its amendment chain without overwriting the original source.
