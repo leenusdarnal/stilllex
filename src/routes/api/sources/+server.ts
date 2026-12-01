@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { canEditCatalogue } from '$lib/server/permissions';
+import { canEditCatalogue } from '../../../lib/server/permissions';
 
 const sourceTypes = new Set(['gazette', 'department_portal', 'manual_upload', 'other_official']);
 
