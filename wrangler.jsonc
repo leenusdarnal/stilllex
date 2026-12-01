@@ -3,7 +3,6 @@
   "name": "stilllex",
   "main": ".svelte-kit/cloudflare/_worker.js",
   "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": ".svelte-kit/cloudflare",
     "binding": "ASSETS"
@@ -15,7 +14,7 @@
     {
       "binding": "DB",
       "database_name": "stilllex-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "0c803533-cb6d-4bad-9789-38fbba2e17c1",
       "migrations_dir": "migrations"
     }
   ],
