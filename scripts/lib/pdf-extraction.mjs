@@ -44,7 +44,7 @@ export function parsePageCount(pdfInfo) {
   return count;
 }
 
-export function buildManifest({ filename, checksum, pageCount, pages, ocrLanguage }) {
+export function buildManifest({ filename, checksum, pageCount, pages, ocrLanguage, extractorVersions }) {
   if (pages.length !== pageCount || pages.some((page, index) => page.pageNumber !== index + 1)) {
     throw new Error('Extraction manifest must contain exactly one ordered entry per PDF page.');
   }
@@ -55,6 +55,7 @@ export function buildManifest({ filename, checksum, pageCount, pages, ocrLanguag
       nativeExtractor: 'Poppler pdftotext',
       ocrEngine: 'Tesseract OCR',
       ocrLanguage,
+      extractorVersions,
       generatedAt: new Date().toISOString()
     },
     pages
