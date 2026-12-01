@@ -84,6 +84,14 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
     return json({ error: 'Notes must be 2,000 characters or fewer.' }, { status: 400 });
   }
 
+  const duplicate = await db
+    .prepare('SELECT id FROM source_records WHERE source_url = ? LIMIT 1')
+    .bind(sourceUrl)
+    .all();
+  if (duplicate.results.length > 0) {
+    return json({ error: 'This official source URL is already registered.' }, { status: 409 });
+  }
+
   const id = crypto.randomUUID();
   const retrievedAt = new Date().toISOString();
 
