@@ -31,7 +31,10 @@ export const POST: RequestHandler = async ({ params, request, locals, platform }
 
   const body = await request.text();
   if (new TextEncoder().encode(body).byteLength > MAX_REQUEST_BYTES) {
-    return json({ error: 'Extraction manifest exceeds the 1.8 MB request limit.' }, { status: 413 });
+    return json(
+      { error: 'Extraction manifest exceeds the 1.8 MB request limit.' },
+      { status: 413 }
+    );
   }
 
   let payload: unknown;
