@@ -52,6 +52,9 @@
   let { data } = $props<{ data: PageData }>();
   let user = $derived(data.user as User | null);
   let documents = $state<DocumentRecord[]>([]);
+  let documentOffset = $state(0);
+  let documentTotal = $state(0);
+  const documentPageSize = 50;
   let sources = $state<Source[]>([]);
   let searchResults = $state<DocumentRecord[]>([]);
   let selected = $state<Detail | null>(null);
@@ -111,10 +114,13 @@
     error = '';
     try {
       const [documentData, sourceData] = await Promise.all([
-        api<{ documents: DocumentRecord[] }>('/api/documents?limit=50'),
+        api<{ documents: DocumentRecord[]; total: number }>(
+          '/api/documents?limit=' + documentPageSize + '&offset=' + documentOffset
+        ),
         api<{ sources: Source[] }>('/api/sources')
       ]);
       documents = documentData.documents;
+      documentTotal = documentData.total;
       sources = sourceData.sources;
       if (!docSource && sources.length) docSource = sources[0].id;
     } catch (cause) {
@@ -220,6 +226,7 @@
       docSubject = '';
       showDocumentForm = false;
       notice = 'Document record created with unverified legal status.';
+      documentOffset = 0;
       await loadWorkspace();
     } catch (cause) {
       error = cause instanceof Error ? cause.message : 'Unable to create document.';
@@ -426,6 +433,7 @@
           <section class="view-heading"><div><span class="section-kicker">DOCUMENT REGISTER</span><h1>The legal <em>library.</em></h1><p>Browse instruments and open each record to inspect provenance, status and amendment links.</p></div>{#if canEdit}<button class="primary-button" onclick={() => (showDocumentForm = true)}>＋ Add document</button>{/if}</section>
           <div class="filter-row"><label>Document type<select bind:value={filterType}><option value="">All types</option>{#each ['act','rule','regulation','amendment','gazette_notification','circular','order','instruction','form','other'] as type}<option value={type}>{humanize(type)}</option>{/each}</select></label><label>Legal status<select bind:value={filterStatus}><option value="">All statuses</option>{#each ['current','amended','superseded','historical','repealed','draft','unverified'] as status}<option value={status}>{humanize(status)}</option>{/each}</select></label><button class="secondary-button" onclick={loadWorkspace}>Refresh</button></div>
           <div class="table-wrap"><table><thead><tr><th>INSTRUMENT</th><th>TYPE</th><th>PUBLICATION</th><th>LEGAL STATUS</th><th>SOURCE</th></tr></thead><tbody>{#each documents.filter((doc) => (!filterType || doc.document_type === filterType) && (!filterStatus || doc.legal_status === filterStatus)) as doc}<tr><td><button class="record-link" onclick={() => openDocument(doc.id)}>{doc.title}<small>{doc.reference_number || 'Reference number not recorded'}</small></button></td><td>{humanize(doc.document_type)}</td><td>{formatDate(doc.publication_date)}</td><td><span class="status-tag">{humanize(doc.legal_status)}</span></td><td>{humanize(doc.source_verification_status)}</td></tr>{:else}<tr><td colspan="5" class="table-empty">No matching records. Add a document or adjust the filters.</td></tr>{/each}</tbody></table></div>
+          <div class="pagination-row"><span>Showing {documentTotal === 0 ? 0 : documentOffset + 1}–{Math.min(documentOffset + documents.length, documentTotal)} of {documentTotal} records</span><div><button class="secondary-button" disabled={documentOffset === 0 || busy} onclick={() => { documentOffset = Math.max(0, documentOffset - documentPageSize); loadWorkspace(); }}>Previous</button><button class="secondary-button" disabled={documentOffset + documentPageSize >= documentTotal || busy} onclick={() => { documentOffset += documentPageSize; loadWorkspace(); }}>Next</button></div></div>
         {:else if activeView === 'search'}
           <section class="view-heading"><div><span class="section-kicker">FULL-TEXT RESEARCH</span><h1>Search the <em>collection.</em></h1><p>Searches indexed document metadata and extracted page text. A result is not a legal interpretation.</p></div></section>
           <form class="search-toolbar" onsubmit={runSearch}><input bind:value={searchTerm} placeholder="Search terms, section numbers or phrases" aria-label="Search terms" /><select bind:value={filterType}><option value="">All types</option>{#each ['act','rule','regulation','amendment','gazette_notification','circular','order','instruction','form','other'] as type}<option value={type}>{humanize(type)}</option>{/each}</select><select bind:value={filterStatus}><option value="">All statuses</option>{#each ['current','amended','superseded','historical','repealed','draft','unverified'] as status}<option value={status}>{humanize(status)}</option>{/each}</select><input type="date" bind:value={searchFrom} aria-label="Publication date from" /><input type="date" bind:value={searchTo} aria-label="Publication date to" /><button class="primary-button" disabled={busy}>Search</button></form>
