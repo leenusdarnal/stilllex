@@ -57,6 +57,9 @@
   const documentPageSize = 50;
   let sources = $state<Source[]>([]);
   let searchResults = $state<DocumentRecord[]>([]);
+  let searchOffset = $state(0);
+  let searchTotal = $state(0);
+  const searchPageSize = 20;
   let selected = $state<Detail | null>(null);
   let activeView = $state('overview');
   let searchTerm = $state('');
@@ -151,6 +154,7 @@
 
   async function runSearch(event?: SubmitEvent) {
     event?.preventDefault();
+    if (event) searchOffset = 0;
     busy = true;
     error = '';
     try {
@@ -160,8 +164,11 @@
       if (filterStatus) params.set('status', filterStatus);
       if (searchFrom) params.set('from', searchFrom);
       if (searchTo) params.set('to', searchTo);
-      const result = await api<{ results: DocumentRecord[] }>(`/api/search?${params.toString()}`);
+      params.set('limit', String(searchPageSize));
+      params.set('offset', String(searchOffset));
+      const result = await api<{ results: DocumentRecord[]; total: number }>(`/api/search?${params.toString()}`);
       searchResults = result.results;
+      searchTotal = result.total;
       activeView = 'search';
     } catch (cause) {
       error = cause instanceof Error ? cause.message : 'Search could not be completed.';
