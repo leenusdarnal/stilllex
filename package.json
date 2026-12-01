@@ -13,7 +13,7 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "svelte-check --tsconfig ./tsconfig.json --watch",
     "format": "prettier --write .",
-    "format:check": "prettier --check package.json vite.config.ts tsconfig.json wrangler.jsonc .prettierrc .github/workflows/ci.yml"
+    "format:check": "prettier --check package.json vite.config.ts tsconfig.json wrangler.jsonc .prettierrc .github/workflows/ci.yml src/app.d.ts src/routes/api/search/+server.ts docs/implementation-roadmap.md"
   },
   "devDependencies": {
     "@sveltejs/adapter-cloudflare": "^8.0.0",
