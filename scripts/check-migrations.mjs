@@ -8,7 +8,7 @@ database.exec('PRAGMA foreign_keys = ON');
 
 try {
   const migrationFiles = readdirSync('migrations')
-    .filter((file) => /^\\d+_.*\\.sql$/.test(file))
+    .filter((file) => /^\d+_.*\.sql$/.test(file))
     .sort();
 
   assert.ok(migrationFiles.length >= 5, 'Expected all numbered migrations, including document history');
