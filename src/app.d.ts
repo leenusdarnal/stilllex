@@ -15,6 +15,7 @@ declare global {
           prepare(query: string): {
             bind(...values: Array<string | number | null>): {
               all<T = Record<string, unknown>>(): Promise<{ results: T[] }>;
+              run(): Promise<{ success: boolean; meta?: { changes?: number } }>;
             };
           };
         };
