@@ -17,11 +17,5 @@
       "database_id": "0c803533-cb6d-4bad-9789-38fbba2e17c1",
       "migrations_dir": "migrations"
     }
-  ],
-  "r2_buckets": [
-    {
-      "binding": "DOCUMENTS",
-      "bucket_name": "stilllex-documents"
-    }
   ]
 }
