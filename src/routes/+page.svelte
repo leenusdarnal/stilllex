@@ -458,6 +458,15 @@
             {#if showRelationshipForm}<form class="inline-form" onsubmit={createRelationship}><label>Related document<select bind:value={relatedDocumentId} required><option value="">Choose a document</option>{#each documents.filter((doc) => doc.id !== selected?.document.id) as doc}<option value={doc.id}>{doc.title}</option>{/each}</select></label><label>Relationship<select bind:value={relationshipType}>{#each ['amends','amended_by','repeals','repealed_by','supersedes','superseded_by','corrects','related'] as type}<option value={type}>{humanize(type)}</option>{/each}</select></label><label>Notes<input bind:value={relationshipNotes} maxlength="1000" /></label><button class="primary-button" disabled={!relatedDocumentId}>Save link</button></form>{/if}
             {#if selected.relationships.length}<div class="relationship-list">{#each selected.relationships as relation}<button class="relationship-row" onclick={() => openDocument(relation.related_document_id)}><span><strong>{relation.related_document_title}</strong><small>{humanize(relation.relationship_type)} · {relation.relationship_direction} · {humanize(relation.related_document_type)}</small></span><span class="status-tag">{humanize(relation.related_legal_status)}</span></button>{/each}</div>{:else}<p class="muted">No amendment or related-instrument links have been recorded.</p>{/if}
           </section>
+          <section class="detail-card detail-section"><span class="section-kicker">VERSION HISTORY</span><h2>Recorded versions</h2>
+            {#if selected.versions.length}
+              <div class="version-list">{#each selected.versions as version}
+                <article><div><strong>{String(version.version_label || 'Version')}</strong><small>{version.version_date ? formatDate(String(version.version_date)) : 'Date not recorded'}</small></div><div><span>{humanize(String(version.status || 'unverified'))}</span><small>Effective from {version.effective_from ? formatDate(String(version.effective_from)) : 'not recorded'}{version.effective_to ? ' · to ' + formatDate(String(version.effective_to)) : ''}</small></div>{#if version.change_summary}<p>{String(version.change_summary)}</p>{/if}</article>
+              {/each}</div>
+            {:else}
+              <p class="muted">No version snapshots have been recorded. Add amending instruments as separate documents and link them rather than replacing the original record.</p>
+            {/if}
+          </section>
           <section class="detail-card detail-section"><span class="section-kicker">TEXT EXTRACTION</span><h2>Indexed pages</h2>{#if selected.pages.length}<div class="page-list">{#each selected.pages as page}<div><strong>Page {page.page_number}</strong><span>{humanize(page.extraction_method)} · {page.text_length.toLocaleString('en-IN')} characters</span></div>{/each}</div>{:else}<p class="muted">No page text has been extracted. The official source remains the authoritative reference.</p>{/if}</section>
         {/if}
       {/if}
