@@ -43,6 +43,7 @@ export const GET: RequestHandler = async ({ params, locals, platform }) => {
     db
       .prepare(
         `SELECT r.id, r.relationship_type, r.notes,
+          CASE WHEN r.source_document_id = ? THEN 'outgoing' ELSE 'incoming' END AS relationship_direction,
           d.id AS related_document_id, d.title AS related_document_title,
           d.document_type AS related_document_type, d.publication_date AS related_publication_date,
           d.legal_status AS related_legal_status
@@ -52,7 +53,7 @@ export const GET: RequestHandler = async ({ params, locals, platform }) => {
          WHERE r.source_document_id = ? OR r.target_document_id = ?
          ORDER BY d.publication_date DESC`
       )
-      .bind(params.id, params.id, params.id)
+      .bind(params.id, params.id, params.id, params.id)
       .all(),
     db
       .prepare(
