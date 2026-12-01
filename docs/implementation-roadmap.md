@@ -36,7 +36,9 @@ StillLex must remain operable without project funding. The implementation will u
 - [x] Add owner/administrator source verification with appended reviewer notes and an audited document metadata editing interface/API.
 - [x] Keep original PDFs at their official source URLs; no paid storage or D1 binary storage.
 - [x] Prevent duplicate source URLs and duplicate document title/reference/date records.
-- [ ] Add safe metadata version snapshots when records are edited.
+- [x] Preserve immutable pre-edit metadata snapshots with actor, timestamp and change reason.
+- [x] Expose authenticated document metadata history for reviewer traceability.
+- [x] Commit core catalogue mutations and their audit events atomically with D1 batch operations.
 
 **Exit criteria:** an authorised editor can create a source record, a reviewer can verify its metadata, and readers can access records only after authentication.
 
@@ -70,7 +72,8 @@ StillLex must remain operable without project funding. The implementation will u
 - Validate Access JWT signatures, issuer and audience with JOSE; then check the D1 team-member allowlist.
 - Enforce owner, administrator, editor and reader permissions server-side.
 - Add member invitation and deactivation workflows.
-- Audit uploads, metadata edits, verification, downloads and permission changes.
+- [x] Atomically audit source creation/verification, document creation/metadata edits, version creation and legal-relationship creation.
+- [ ] Audit uploads, downloads and permission changes when those workflows are implemented.
 - Define low-cost backup and recovery procedures.
 
 **Exit criteria:** role tests pass and unauthorised users cannot access document metadata or source records.
