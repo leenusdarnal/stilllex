@@ -37,6 +37,7 @@
     relationships: Array<{
       id: string;
       relationship_type: string;
+      relationship_direction: string;
       notes: string | null;
       related_document_id: string;
       related_document_title: string;
@@ -58,6 +59,8 @@
   let searchTerm = $state('');
   let filterType = $state('');
   let filterStatus = $state('');
+  let searchFrom = $state('');
+  let searchTo = $state('');
   let busy = $state(false);
   let error = $state('');
   let notice = $state('');
@@ -134,6 +137,8 @@
       if (searchTerm.trim()) params.set('q', searchTerm.trim());
       if (filterType) params.set('type', filterType);
       if (filterStatus) params.set('status', filterStatus);
+      if (searchFrom) params.set('from', searchFrom);
+      if (searchTo) params.set('to', searchTo);
       const result = await api<{ results: DocumentRecord[] }>(`/api/search?${params.toString()}`);
       searchResults = result.results;
       activeView = 'search';
@@ -423,7 +428,7 @@
           <div class="table-wrap"><table><thead><tr><th>INSTRUMENT</th><th>TYPE</th><th>PUBLICATION</th><th>LEGAL STATUS</th><th>SOURCE</th></tr></thead><tbody>{#each documents.filter((doc) => (!filterType || doc.document_type === filterType) && (!filterStatus || doc.legal_status === filterStatus)) as doc}<tr><td><button class="record-link" onclick={() => openDocument(doc.id)}>{doc.title}<small>{doc.reference_number || 'Reference number not recorded'}</small></button></td><td>{humanize(doc.document_type)}</td><td>{formatDate(doc.publication_date)}</td><td><span class="status-tag">{humanize(doc.legal_status)}</span></td><td>{humanize(doc.source_verification_status)}</td></tr>{:else}<tr><td colspan="5" class="table-empty">No matching records. Add a document or adjust the filters.</td></tr>{/each}</tbody></table></div>
         {:else if activeView === 'search'}
           <section class="view-heading"><div><span class="section-kicker">FULL-TEXT RESEARCH</span><h1>Search the <em>collection.</em></h1><p>Searches indexed document metadata and extracted page text. A result is not a legal interpretation.</p></div></section>
-          <form class="search-toolbar" onsubmit={runSearch}><input bind:value={searchTerm} placeholder="Search terms, section numbers or phrases" aria-label="Search terms" /><select bind:value={filterType}><option value="">All types</option>{#each ['act','rule','regulation','amendment','gazette_notification','circular','order','instruction','form','other'] as type}<option value={type}>{humanize(type)}</option>{/each}</select><select bind:value={filterStatus}><option value="">All statuses</option>{#each ['current','amended','superseded','historical','repealed','draft','unverified'] as status}<option value={status}>{humanize(status)}</option>{/each}</select><button class="primary-button" disabled={busy}>Search</button></form>
+          <form class="search-toolbar" onsubmit={runSearch}><input bind:value={searchTerm} placeholder="Search terms, section numbers or phrases" aria-label="Search terms" /><select bind:value={filterType}><option value="">All types</option>{#each ['act','rule','regulation','amendment','gazette_notification','circular','order','instruction','form','other'] as type}<option value={type}>{humanize(type)}</option>{/each}</select><select bind:value={filterStatus}><option value="">All statuses</option>{#each ['current','amended','superseded','historical','repealed','draft','unverified'] as status}<option value={status}>{humanize(status)}</option>{/each}</select><input type="date" bind:value={searchFrom} aria-label="Publication date from" /><input type="date" bind:value={searchTo} aria-label="Publication date to" /><button class="primary-button" disabled={busy}>Search</button></form>
           <div class="results-list">{#each searchResults as result}<button class="result-card" onclick={() => openDocument(result.id)}><div class="result-meta"><span>{humanize(result.document_type)}</span><span>{result.page_number ? `Page ${result.page_number}` : 'Document record'}</span><span>{humanize(result.legal_status)}</span></div><h3>{result.title}</h3><p>{result.snippet || result.subject || 'No extracted page text is available. Open the record for source details.'}</p><small>{result.reference_number || 'No reference number'} · {formatDate(result.publication_date)}</small></button>{:else}<div class="empty-state large"><span class="empty-state-icon">⌕</span><strong>{searchTerm ? 'No matching results.' : 'Search is ready.'}</strong><p>{searchTerm ? 'Try a different term or remove one of the filters.' : 'Enter a keyword, rule number or Gazette reference above.'}</p></div>{/each}</div>
         {:else if activeView === 'sources'}
           <section class="view-heading"><div><span class="section-kicker">PROVENANCE REGISTER</span><h1>Official <em>sources.</em></h1><p>Record the exact official URL and verify the source before assigning an operative legal status.</p></div>{#if canEdit}<button class="primary-button" onclick={() => (showSourceForm = true)}>＋ Add source</button>{/if}</section>
@@ -437,7 +442,7 @@
           </div>
           <section class="detail-card detail-section"><div class="section-heading-row"><div><span class="section-kicker">AMENDMENT & RELATED INSTRUMENTS</span><h2>Document relationships</h2></div>{#if canEdit}<button class="secondary-button" onclick={() => (showRelationshipForm = !showRelationshipForm)}>＋ Link instrument</button>{/if}</div>
             {#if showRelationshipForm}<form class="inline-form" onsubmit={createRelationship}><label>Related document<select bind:value={relatedDocumentId} required><option value="">Choose a document</option>{#each documents.filter((doc) => doc.id !== selected?.document.id) as doc}<option value={doc.id}>{doc.title}</option>{/each}</select></label><label>Relationship<select bind:value={relationshipType}>{#each ['amends','amended_by','repeals','repealed_by','supersedes','superseded_by','corrects','related'] as type}<option value={type}>{humanize(type)}</option>{/each}</select></label><label>Notes<input bind:value={relationshipNotes} maxlength="1000" /></label><button class="primary-button" disabled={!relatedDocumentId}>Save link</button></form>{/if}
-            {#if selected.relationships.length}<div class="relationship-list">{#each selected.relationships as relation}<button class="relationship-row" onclick={() => openDocument(relation.related_document_id)}><span><strong>{relation.related_document_title}</strong><small>{humanize(relation.relationship_type)} · {humanize(relation.related_document_type)}</small></span><span class="status-tag">{humanize(relation.related_legal_status)}</span></button>{/each}</div>{:else}<p class="muted">No amendment or related-instrument links have been recorded.</p>{/if}
+            {#if selected.relationships.length}<div class="relationship-list">{#each selected.relationships as relation}<button class="relationship-row" onclick={() => openDocument(relation.related_document_id)}><span><strong>{relation.related_document_title}</strong><small>{humanize(relation.relationship_type)} · {relation.relationship_direction} · {humanize(relation.related_document_type)}</small></span><span class="status-tag">{humanize(relation.related_legal_status)}</span></button>{/each}</div>{:else}<p class="muted">No amendment or related-instrument links have been recorded.</p>{/if}
           </section>
           <section class="detail-card detail-section"><span class="section-kicker">TEXT EXTRACTION</span><h2>Indexed pages</h2>{#if selected.pages.length}<div class="page-list">{#each selected.pages as page}<div><strong>Page {page.page_number}</strong><span>{humanize(page.extraction_method)} · {page.text_length.toLocaleString('en-IN')} characters</span></div>{/each}</div>{:else}<p class="muted">No page text has been extracted. The official source remains the authoritative reference.</p>{/if}</section>
         {/if}
