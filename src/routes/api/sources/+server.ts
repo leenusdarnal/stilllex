@@ -4,7 +4,6 @@ import { canEditCatalogue } from '$lib/server/permissions';
 
 const sourceTypes = new Set(['gazette', 'department_portal', 'manual_upload', 'other_official']);
 
-
 const isOfficialHttpsUrl = (value: string) => {
   try {
     const url = new URL(value);
