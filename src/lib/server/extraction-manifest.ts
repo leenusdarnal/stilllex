@@ -44,7 +44,7 @@ export function validateExtractionManifest(value: unknown): ExtractionManifest {
     typeof source.filename !== 'string' ||
     !source.filename.trim() ||
     source.filename.length > 255 ||
-    /[/\\\\]/.test(source.filename)
+    /[\\/\\\\]/.test(source.filename)
   ) {
     throw new Error('Manifest source filename is invalid.');
   }
