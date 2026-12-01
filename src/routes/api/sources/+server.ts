@@ -95,26 +95,25 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
   const id = crypto.randomUUID();
   const retrievedAt = new Date().toISOString();
 
-  await db
-    .prepare(
-      'INSERT INTO source_records (id, source_name, source_url, source_type, retrieved_at, verification_status, notes) VALUES (?, ?, ?, ?, ?, ?, ?)'
-    )
-    .bind(id, sourceName, sourceUrl, sourceType, retrievedAt, 'pending', notes || null)
-    .run();
-
-  await db
-    .prepare(
-      'INSERT INTO audit_events (id, actor_user_id, action, entity_type, entity_id, metadata_json) VALUES (?, ?, ?, ?, ?, ?)'
-    )
-    .bind(
-      crypto.randomUUID(),
-      locals.user.id,
-      'source.created',
-      'source_record',
-      id,
-      JSON.stringify({ source_type: sourceType })
-    )
-    .run();
+  await db.batch([
+    db
+      .prepare(
+        'INSERT INTO source_records (id, source_name, source_url, source_type, retrieved_at, verification_status, notes) VALUES (?, ?, ?, ?, ?, ?, ?)'
+      )
+      .bind(id, sourceName, sourceUrl, sourceType, retrievedAt, 'pending', notes || null),
+    db
+      .prepare(
+        'INSERT INTO audit_events (id, actor_user_id, action, entity_type, entity_id, metadata_json) VALUES (?, ?, ?, ?, ?, ?)'
+      )
+      .bind(
+        crypto.randomUUID(),
+        locals.user.id,
+        'source.created',
+        'source_record',
+        id,
+        JSON.stringify({ source_type: sourceType })
+      )
+  ]);
 
   return json(
     {
