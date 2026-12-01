@@ -36,7 +36,7 @@ StillLex must remain operable without project funding. The implementation will u
 - [x] Add owner/administrator source verification with appended reviewer notes and an audited document metadata editing interface/API.
 - [x] Keep original PDFs at their official source URLs; no paid storage or D1 binary storage.
 - [x] Prevent duplicate source URLs and duplicate document title/reference/date records.
-- [x] Preserve immutable pre-edit metadata snapshots with actor, timestamp and change reason.
+- [x] Preserve immutable pre-edit metadata snapshots with actor, timestamp and change reason; database triggers reject history updates and deletions.
 - [x] Expose authenticated document metadata history for reviewer traceability.
 - [x] Commit core catalogue mutations and their audit events atomically with D1 batch operations.
 
