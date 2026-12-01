@@ -35,7 +35,8 @@ StillLex must remain operable without project funding. The implementation will u
 - [x] Add document detail views with provenance and source verification status.
 - [x] Add owner/administrator source verification and an audited document metadata editing interface/API.
 - [x] Keep original PDFs at their official source URLs; no paid storage or D1 binary storage.
-- [ ] Add duplicate detection and safe metadata version handling.
+- [x] Prevent duplicate source URLs and duplicate document title/reference/date records.
+- [ ] Add safe metadata version snapshots when records are edited.
 
 **Exit criteria:** an authorised editor can create a source record, a reviewer can verify its metadata, and readers can access records only after authentication.
 
@@ -45,6 +46,7 @@ StillLex must remain operable without project funding. The implementation will u
 - [x] Add keyword, document type and legal-status filters to the search API and UI.
 - [x] Return page-level snippets and document/page references.
 - [x] Add publication date-range controls to the search UI.
+- [ ] Add search-result pagination and improve ranking for larger collections.
 - [ ] Extract text from digitally generated PDFs and add an open-source OCR fallback.
 - [ ] Store extracted page text and extraction provenance in D1 within quota limits.
 
