@@ -136,7 +136,11 @@ export const GET: RequestHandler = async ({ url, locals, platform }) => {
             ...values
           )
       : db
-          .prepare(`SELECT COUNT(*) AS total FROM documents d ${conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : ''}`)
+          .prepare(
+            `SELECT COUNT(*) AS total FROM documents d ${
+              conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : ''
+            }`
+          )
           .bind(...values);
   const count = await countStatement.all();
   const total = Number((count.results[0] as { total?: number } | undefined)?.total ?? 0);
