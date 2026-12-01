@@ -168,7 +168,10 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
     .all();
   if (duplicate.results.length > 0) {
     return json(
-      { error: 'A document with the same title, reference number and publication date is already registered.' },
+      {
+        error:
+          'A document with the same title, reference number and publication date is already registered.'
+      },
       { status: 409 }
     );
   }
