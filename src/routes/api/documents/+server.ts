@@ -1,5 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
+import { canEditCatalogue } from '$lib/server/permissions';
 
 const documentTypes = new Set([
   'act',
@@ -14,7 +15,6 @@ const documentTypes = new Set([
   'other'
 ]);
 
-const canEdit = (role: string) => ['owner', 'administrator', 'editor'].includes(role);
 const isDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);
 
 export const GET: RequestHandler = async ({ url, locals, platform }) => {
@@ -88,7 +88,7 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
   if (!locals.user) {
     return json({ error: 'Authentication required.' }, { status: 401 });
   }
-  if (!canEdit(locals.user.role)) {
+  if (!canEditCatalogue(locals.user.role)) {
     return json({ error: 'You do not have permission to add documents.' }, { status: 403 });
   }
 
