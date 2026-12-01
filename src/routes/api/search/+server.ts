@@ -82,13 +82,12 @@ export const GET: RequestHandler = async ({ url, locals, platform }) => {
   let statement;
 
   if (terms.length > 0) {
-    const matchExpression = terms
-      .map((term) => `"${term.replaceAll('"', '""')}"*`)
-      .join(' AND ');
+    const matchExpression = terms.map((term) => `"${term.replaceAll('"', '""')}"*`).join(' AND ');
     const where = ['document_search_fts MATCH ?', ...conditions].join(' AND ');
 
     statement = db
-      .prepare(`
+      .prepare(
+        `
         SELECT
           d.id, d.title, d.short_title, d.document_type, d.reference_number,
           d.publication_date, d.effective_date, d.issuing_authority,
@@ -100,13 +99,15 @@ export const GET: RequestHandler = async ({ url, locals, platform }) => {
         WHERE ${where}
         ORDER BY bm25(document_search_fts), d.publication_date DESC
         LIMIT ? OFFSET ?
-      `)
+      `
+      )
       .bind(matchExpression, ...values, limit, offset);
   } else {
     const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
     statement = db
-      .prepare(`
+      .prepare(
+        `
         SELECT
           d.id, d.title, d.short_title, d.document_type, d.reference_number,
           d.publication_date, d.effective_date, d.issuing_authority,
@@ -116,7 +117,8 @@ export const GET: RequestHandler = async ({ url, locals, platform }) => {
         ${where}
         ORDER BY d.publication_date DESC, d.created_at DESC
         LIMIT ? OFFSET ?
-      `)
+      `
+      )
       .bind(...values, limit, offset);
   }
 
