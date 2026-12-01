@@ -30,5 +30,6 @@ jobs:
             echo "Lockfile is already current."
           else
             git commit -m "chore: add reproducible npm lockfile"
+            git pull --rebase origin chore/ci-reproducibility
             git push
           fi
