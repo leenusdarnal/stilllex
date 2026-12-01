@@ -8,6 +8,18 @@ declare global {
         role: 'owner' | 'administrator' | 'editor' | 'reader';
       } | null;
     }
+
+    interface Platform {
+      env: {
+        DB: {
+          prepare(query: string): {
+            bind(...values: Array<string | number | null>): {
+              all<T = Record<string, unknown>>(): Promise<{ results: T[] }>;
+            };
+          };
+        };
+      };
+    }
   }
 }
 
