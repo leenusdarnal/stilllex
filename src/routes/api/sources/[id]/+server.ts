@@ -1,5 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
+import { canVerifySources } from '../../../../lib/server/permissions';
 
 const allowedStatuses = new Set(['verified', 'rejected', 'needs_review']);
 
@@ -7,7 +8,7 @@ export const PATCH: RequestHandler = async ({ params, request, locals, platform 
   if (!locals.user) {
     return json({ error: 'Authentication required.' }, { status: 401 });
   }
-  if (!['owner', 'administrator'].includes(locals.user.role)) {
+  if (!canVerifySources(locals.user.role)) {
     return json(
       { error: 'Only an owner or administrator can verify source records.' },
       { status: 403 }

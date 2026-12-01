@@ -1,5 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
+import { canEditCatalogue, canSetVersionStatus } from '../../../../../lib/server/permissions';
 
 const isDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);
 
@@ -7,7 +8,7 @@ export const POST: RequestHandler = async ({ params, request, locals, platform }
   if (!locals.user) {
     return json({ error: 'Authentication required.' }, { status: 401 });
   }
-  if (!['owner', 'administrator', 'editor'].includes(locals.user.role)) {
+  if (!canEditCatalogue(locals.user.role)) {
     return json({ error: 'You do not have permission to add version records.' }, { status: 403 });
   }
 
@@ -53,6 +54,12 @@ export const POST: RequestHandler = async ({ params, request, locals, platform }
   if (!['unverified', 'current', 'superseded', 'historical'].includes(status)) {
     return json({ error: 'Unsupported version status.' }, { status: 400 });
   }
+  if (!canSetVersionStatus(locals.user.role, status)) {
+    return json(
+      { error: 'Only an owner or administrator can assign a legal version status.' },
+      { status: 403 }
+    );
+  }
   if (changeSummary.length > 2000) {
     return json({ error: 'Change summary must be 2,000 characters or fewer.' }, { status: 400 });
   }
@@ -92,7 +99,7 @@ export const POST: RequestHandler = async ({ params, request, locals, platform }
     }
   }
 
-  if (status === 'current') {
+  if (status !== 'unverified') {
     const source = await db
       .prepare(
         `SELECT s.verification_status FROM documents d
@@ -106,7 +113,7 @@ export const POST: RequestHandler = async ({ params, request, locals, platform }
       'verified'
     ) {
       return json(
-        { error: 'Verify the official source before marking a version current.' },
+        { error: 'Verify the official source before assigning an operative version status.' },
         { status: 409 }
       );
     }

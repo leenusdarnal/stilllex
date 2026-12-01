@@ -63,18 +63,19 @@ StillLex must remain operable without project funding. The implementation will u
 - [x] Separate source verification from legal status; require verified provenance before assigning an operative status.
 - [x] Add version-history creation and timeline display with effective dates, status, amendment references and change summaries.
 - [ ] Review the full amendment and supersession chain before marking any instrument current.
+- [x] Restrict legal-status and operative version decisions to owner/administrator roles, with automated role-matrix tests.
 
 **Exit criteria:** users can trace a principal instrument and its amendment chain without overwriting the original source.
 
 ## Phase 5 — Team access and audit
 
-- Configure Cloudflare Access on the Worker using the Free plan only, and stop if setup requires an unacceptable payment commitment.
-- Validate Access JWT signatures, issuer and audience with JOSE; then check the D1 team-member allowlist.
-- Enforce owner, administrator, editor and reader permissions server-side.
-- Add member invitation and deactivation workflows.
+- [x] Validate Access JWT signatures, issuer and audience with JOSE; then check the D1 team-member allowlist.
+- [x] Centralise owner, administrator, editor and reader permission policy and enforce it server-side.
+- [ ] Configure Cloudflare Access on the Worker using the Free plan only, and stop if setup requires an unacceptable payment commitment.
+- [ ] Add member invitation and deactivation workflows (owner-only).
 - [x] Atomically audit source creation/verification, document creation/metadata edits, version creation and legal-relationship creation.
 - [ ] Audit uploads, downloads and permission changes when those workflows are implemented.
-- Define low-cost backup and recovery procedures.
+- [ ] Define low-cost backup and recovery procedures.
 
 **Exit criteria:** role tests pass and unauthorised users cannot access document metadata or source records.
 

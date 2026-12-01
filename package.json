@@ -14,7 +14,8 @@
     "check:watch": "svelte-check --tsconfig ./tsconfig.json --watch",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:db": "node scripts/check-migrations.mjs"
+    "test:db": "node scripts/check-migrations.mjs",
+    "test:security": "node --experimental-strip-types scripts/check-permissions.mjs"
   },
   "dependencies": {
     "jose": "6.2.19"
