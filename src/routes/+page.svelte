@@ -64,6 +64,15 @@
   let showSourceForm = $state(false);
   let showDocumentForm = $state(false);
   let showRelationshipForm = $state(false);
+  let showMetadataForm = $state(false);
+  let editTitle = $state('');
+  let editShortTitle = $state('');
+  let editReference = $state('');
+  let editPublication = $state('');
+  let editEffective = $state('');
+  let editAuthority = $state('');
+  let editSubject = $state('');
+  let editLanguage = $state('English');
   let sourceName = $state('');
   let sourceUrl = $state('');
   let sourceType = $state('gazette');
@@ -139,6 +148,14 @@
     error = '';
     try {
       selected = await api<Detail>(`/api/documents/${encodeURIComponent(id)}`);
+      editTitle = selected.document.title;
+      editShortTitle = selected.document.short_title || '';
+      editReference = selected.document.reference_number || '';
+      editPublication = selected.document.publication_date || '';
+      editEffective = selected.document.effective_date || '';
+      editAuthority = selected.document.issuing_authority || '';
+      editSubject = selected.document.subject || '';
+      editLanguage = selected.document.language || 'English';
       activeView = 'detail';
     } catch (cause) {
       error = cause instanceof Error ? cause.message : 'Unable to open this document.';
@@ -234,6 +251,33 @@
       await loadWorkspace();
     } catch (cause) {
       error = cause instanceof Error ? cause.message : 'Unable to update legal status.';
+    }
+  }
+
+  async function saveMetadata(event: SubmitEvent) {
+    event.preventDefault();
+    if (!selected) return;
+    error = '';
+    try {
+      await api('/api/documents/' + encodeURIComponent(selected.document.id), {
+        method: 'PATCH',
+        body: JSON.stringify({
+          title: editTitle,
+          short_title: editShortTitle || null,
+          reference_number: editReference || null,
+          publication_date: editPublication || null,
+          effective_date: editEffective || null,
+          issuing_authority: editAuthority || null,
+          subject: editSubject || null,
+          language: editLanguage
+        })
+      });
+      showMetadataForm = false;
+      notice = 'Document metadata updated and recorded in the audit log.';
+      await openDocument(selected.document.id);
+      await loadWorkspace();
+    } catch (cause) {
+      error = cause instanceof Error ? cause.message : 'Unable to update document metadata.';
     }
   }
 
@@ -386,7 +430,7 @@
           <div class="source-list">{#each sources as source}<article class="source-row"><div class="source-main"><strong>{source.source_name}</strong><a href={source.source_url} target="_blank" rel="noopener noreferrer">{source.source_url} ↗</a><small>{humanize(source.source_type)} · Retrieved {formatDate(source.retrieved_at)}</small>{#if source.notes}<p>{source.notes}</p>{/if}</div><div class="source-actions"><span class="status-tag">{humanize(source.verification_status)}</span>{#if canReview && source.verification_status !== 'verified'}<button class="small-action" onclick={() => verifySource(source, 'verified')}>Verify</button>{/if}{#if canReview && source.verification_status !== 'rejected'}<button class="small-action danger-action" onclick={() => verifySource(source, 'rejected')}>Reject</button>{/if}</div></article>{:else}<div class="empty-state large"><span class="empty-state-icon">＋</span><strong>No sources registered yet.</strong><p>Add official Sikkim Government or NIC source pages to begin the catalogue.</p></div>{/each}</div>
         {:else if activeView === 'detail' && selected}
           <div class="detail-back"><button class="text-action" onclick={() => (activeView = 'library')}>← Back to library</button></div>
-          <section class="detail-heading"><div><span class="section-kicker">{humanize(selected.document.document_type)} · SIKKIM</span><h1>{selected.document.title}</h1><p>{selected.document.reference_number || 'Reference number not recorded'}</p></div><span class="status-tag prominent">{humanize(selected.document.legal_status)}</span></section>
+          <section class="detail-heading"><div><span class="section-kicker">{humanize(selected.document.document_type)} · SIKKIM</span><h1>{selected.document.title}</h1><p>{selected.document.reference_number || 'Reference number not recorded'}</p></div><div class="detail-heading-actions">{#if canEdit}<button class="secondary-button" onclick={() => (showMetadataForm = true)}>Edit metadata</button>{/if}<span class="status-tag prominent">{humanize(selected.document.legal_status)}</span></div></section>
           <div class="detail-grid">
             <article class="detail-card"><span class="section-kicker">INSTRUMENT DETAILS</span><dl><dt>Publication date</dt><dd>{formatDate(selected.document.publication_date)}</dd><dt>Effective date</dt><dd>{formatDate(selected.document.effective_date)}</dd><dt>Issuing authority</dt><dd>{selected.document.issuing_authority || 'Not recorded'}</dd><dt>Language</dt><dd>{selected.document.language}</dd><dt>Extraction</dt><dd>{humanize(selected.document.extraction_status)}</dd><dt>Source verification</dt><dd>{humanize(selected.document.source_verification_status)}</dd></dl>{#if selected.document.source_url}<a class="source-link" href={selected.document.source_url} target="_blank" rel="noopener noreferrer">Open official source ↗</a>{:else}<p class="muted">No official source URL linked.</p>{/if}</article>
             <article class="detail-card"><span class="section-kicker">LEGAL STATUS REVIEW</span><p>Legal status is separate from source verification. Only an owner or administrator can assign operative status, and the source must first be verified.</p>{#if canReview}<label class="field-label">Set legal status<select value={selected.document.legal_status} onchange={(event) => updateLegalStatus(event.currentTarget.value)}>{#each ['unverified','draft','current','amended','superseded','historical','repealed'] as status}<option value={status}>{humanize(status)}</option>{/each}</select></label>{:else}<span class="status-tag">{humanize(selected.document.legal_status)}</span>{/if}</article>
@@ -413,5 +457,28 @@
 {#if showDocumentForm}
   <div class="modal-backdrop" role="presentation">
     <section class="modal wide-modal" role="dialog" aria-modal="true" aria-labelledby="document-form-title"><div class="modal-heading"><div><span class="section-kicker">LEGAL REGISTER</span><h2 id="document-form-title">Create a document record</h2></div><button class="close-button" onclick={() => (showDocumentForm = false)} aria-label="Close">×</button></div><form class="stack-form" onsubmit={createDocument}><label>Document title<input bind:value={docTitle} maxlength="240" required /></label><div class="form-grid"><label>Document type<select bind:value={docType}>{#each ['act','rule','regulation','amendment','gazette_notification','circular','order','instruction','form','other'] as type}<option value={type}>{humanize(type)}</option>{/each}</select></label><label>Official source<select bind:value={docSource} required><option value="">Select source</option>{#each sources.filter((source) => source.verification_status !== 'rejected') as source}<option value={source.id}>{source.source_name} · {humanize(source.verification_status)}</option>{/each}</select></label><label>Reference number<input bind:value={docReference} maxlength="120" /></label><label>Issuing authority<input bind:value={docAuthority} maxlength="160" /></label><label>Publication date<input type="date" bind:value={docPublication} /></label><label>Effective date<input type="date" bind:value={docEffective} /></label></div><label>Subject / summary<input bind:value={docSubject} maxlength="2000" /></label><p class="form-hint">The record is created as unverified. This form does not upload a PDF or declare the law current.</p><div class="form-actions"><button class="secondary-button" type="button" onclick={() => (showDocumentForm = false)}>Cancel</button><button class="primary-button" disabled={busy || !docSource}>Create record</button></div></form></section>
+  </div>
+{/if}
+
+
+{#if showMetadataForm && selected}
+  <div class="modal-backdrop" role="presentation">
+    <section class="modal wide-modal" role="dialog" aria-modal="true" aria-labelledby="metadata-form-title">
+      <div class="modal-heading"><div><span class="section-kicker">RECORD MAINTENANCE</span><h2 id="metadata-form-title">Edit document metadata</h2></div><button class="close-button" onclick={() => (showMetadataForm = false)} aria-label="Close">×</button></div>
+      <form class="stack-form" onsubmit={saveMetadata}>
+        <label>Document title<input bind:value={editTitle} maxlength="240" required /></label>
+        <div class="form-grid">
+          <label>Short title<input bind:value={editShortTitle} maxlength="160" /></label>
+          <label>Reference number<input bind:value={editReference} maxlength="120" /></label>
+          <label>Publication date<input type="date" bind:value={editPublication} /></label>
+          <label>Effective date<input type="date" bind:value={editEffective} /></label>
+          <label>Issuing authority<input bind:value={editAuthority} maxlength="160" /></label>
+          <label>Language<input bind:value={editLanguage} maxlength="40" required /></label>
+        </div>
+        <label>Subject / summary<textarea bind:value={editSubject} maxlength="2000" rows="3"></textarea></label>
+        <p class="form-hint">Metadata changes do not alter the original source or legal status. All edits are audited.</p>
+        <div class="form-actions"><button class="secondary-button" type="button" onclick={() => (showMetadataForm = false)}>Cancel</button><button class="primary-button" disabled={busy}>Save changes</button></div>
+      </form>
+    </section>
   </div>
 {/if}
