@@ -1,6 +1,8 @@
 name: CI
 
 on:
+  push:
+    branches: [feat/phase-1-foundation]
   pull_request:
     branches: [main]
 
