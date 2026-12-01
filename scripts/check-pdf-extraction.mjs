@@ -23,6 +23,7 @@ const manifest = buildManifest({
   checksum: sha256(minimalHeader),
   pageCount: 2,
   ocrLanguage: 'eng',
+  extractorVersions: { pdftotext: '24.02.0', tesseract: '5.3.0' },
   pages: [
     { pageNumber: 1, text: 'Page one', method: 'native_text', confidence: null },
     { pageNumber: 2, text: 'Page two', method: 'ocr', confidence: null }
@@ -30,9 +31,14 @@ const manifest = buildManifest({
 });
 assert.equal(manifest.schemaVersion, 1);
 assert.equal(manifest.pages.length, 2);
+assert.equal(manifest.extraction.extractorVersions.pdftotext, '24.02.0');
 assert.throws(
   () => buildManifest({
-    filename: 'bad.pdf', checksum: '0'.repeat(64), pageCount: 2, ocrLanguage: 'eng',
+    filename: 'bad.pdf',
+    checksum: '0'.repeat(64),
+    pageCount: 2,
+    ocrLanguage: 'eng',
+    extractorVersions: {},
     pages: [{ pageNumber: 2, text: '', method: 'unknown', confidence: null }]
   }),
   /exactly one ordered entry/
