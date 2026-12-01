@@ -32,11 +32,6 @@ jobs:
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: Print canonical Prettier fix for extraction API
-        run: |
-          npx prettier --write 'src/routes/api/documents/[id]/extraction/+server.ts'
-          git --no-pager diff -- 'src/routes/api/documents/[id]/extraction/+server.ts'
-
       - name: Check formatting across the repository
         run: npm run format:check
 
