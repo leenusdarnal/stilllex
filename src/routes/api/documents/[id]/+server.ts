@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { canChangeLegalStatus, canEditCatalogue } from '$lib/server/permissions';
+import { canChangeLegalStatus, canEditCatalogue } from '../../../../lib/server/permissions';
 
 const legalStatuses = new Set([
   'current',
