@@ -37,9 +37,7 @@ export const GET: RequestHandler = async ({ params, locals, platform }) => {
     document_id: params.id,
     history: result.results.map((entry) => ({
       ...entry,
-      snapshot: typeof entry.snapshot_json === 'string'
-        ? JSON.parse(entry.snapshot_json)
-        : null,
+      snapshot: typeof entry.snapshot_json === 'string' ? JSON.parse(entry.snapshot_json) : null,
       snapshot_json: undefined
     }))
   });

@@ -213,7 +213,8 @@ export const PATCH: RequestHandler = async ({ params, request, locals, platform 
   // leave a history snapshot without its corresponding metadata change/audit.
   await db.batch([
     db
-      .prepare(`
+      .prepare(
+        `
         INSERT INTO document_history (id, document_id, actor_user_id, change_reason, snapshot_json)
         SELECT ?, id, ?, ?, json_object(
           'title', title,
@@ -239,11 +240,10 @@ export const PATCH: RequestHandler = async ({ params, request, locals, platform 
           'updated_at', updated_at
         )
         FROM documents WHERE id = ?
-      `)
+      `
+      )
       .bind(snapshotId, locals.user.id, `Updated: ${changedFields.join(', ')}`, params.id),
-    db
-      .prepare(`UPDATE documents SET ${updates.join(', ')} WHERE id = ?`)
-      .bind(...values),
+    db.prepare(`UPDATE documents SET ${updates.join(', ')} WHERE id = ?`).bind(...values),
     db
       .prepare(
         'INSERT INTO audit_events (id, actor_user_id, action, entity_type, entity_id, metadata_json) VALUES (?, ?, ?, ?, ?, ?)'
