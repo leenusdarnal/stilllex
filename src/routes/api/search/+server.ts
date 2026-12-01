@@ -80,9 +80,13 @@ export const GET: RequestHandler = async ({ url, locals, platform }) => {
 
   const terms = rawQuery.match(/[\p{L}\p{N}]+/gu)?.slice(0, 8) ?? [];
   let statement;
+
   if (terms.length > 0) {
-    const matchExpression = terms.map((term) => `"${term.replaceAll('"', '""')}"*`).join(' AND ');
+    const matchExpression = terms
+      .map((term) => `"${term.replaceAll('"', '""')}"*`)
+      .join(' AND ');
     const where = ['document_search_fts MATCH ?', ...conditions].join(' AND ');
+
     statement = db
       .prepare(`
         SELECT
@@ -100,6 +104,7 @@ export const GET: RequestHandler = async ({ url, locals, platform }) => {
       .bind(matchExpression, ...values, limit, offset);
   } else {
     const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+
     statement = db
       .prepare(`
         SELECT
