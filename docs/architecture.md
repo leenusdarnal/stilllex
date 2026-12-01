@@ -49,7 +49,16 @@ Enforce authorization server-side on every catalogue, search and document operat
 
 ## Initial data model
 
-See `../migrations/0001_initial.sql` for the initial D1 schema. Migrations `0002` and `0003` maintain the FTS5 index when document metadata and page text change. Core entities are source records, documents, document versions, extracted pages, FTS index rows, team members, bookmarks and audit events.
+See `../migrations/0001_initial.sql` for the initial D1 schema. Migrations `0002` and `0003` maintain the FTS5 index when document metadata and page text change. Migration `0004_document_relationships.sql` stores explicit links between legal instruments. Core entities are source records, documents, document versions, extracted pages, FTS index rows, document relationships, team members, bookmarks and audit events.
+
+## Implemented application workflows
+
+- Authenticated source register with official HTTPS domain validation.
+- Owner/administrator source verification and rejection workflow with audit events.
+- Document catalogue creation, listing, detail view and metadata update APIs.
+- FTS5 search API and responsive search results interface.
+- Explicit document relationships for amendments, repeals, supersession, corrections and related instruments.
+- Owner/administrator legal-status control that requires verified source provenance before operative status can be assigned.
 
 ## Delivery phases
 
