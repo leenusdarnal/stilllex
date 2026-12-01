@@ -90,6 +90,26 @@ try {
   assert.equal(previous.title, 'Sikkim Brewery Rules', 'History must preserve the pre-edit title');
   assert.equal(history.actor_user_id, 'reviewer-1', 'History must retain the editing actor');
 
+  assert.throws(
+    () =>
+      database
+        .prepare('UPDATE document_history SET change_reason = ? WHERE id = ?')
+        .run('tampered', 'history-1'),
+    /immutable/i,
+    'Database must reject updates to document history'
+  );
+  assert.throws(
+    () => database.prepare('DELETE FROM document_history WHERE id = ?').run('history-1'),
+    /immutable/i,
+    'Database must reject deletion of document history'
+  );
+  assert.equal(
+    database.prepare('SELECT COUNT(*) AS total FROM document_history WHERE id = ?').get('history-1')
+      .total,
+    1,
+    'Rejected mutations must leave the original history record intact'
+  );
+
   const indexedPage = database
     .prepare(
       'SELECT title, page_text FROM document_search_fts WHERE document_id = ? AND page_number = 1'
