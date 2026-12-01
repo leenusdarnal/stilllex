@@ -1,5 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
+import { canChangeLegalStatus, canEditCatalogue } from '$lib/server/permissions';
 
 const legalStatuses = new Set([
   'current',
@@ -81,7 +82,7 @@ export const PATCH: RequestHandler = async ({ params, request, locals, platform 
   if (!locals.user) {
     return json({ error: 'Authentication required.' }, { status: 401 });
   }
-  if (!['owner', 'administrator', 'editor'].includes(locals.user.role)) {
+  if (!canEditCatalogue(locals.user.role)) {
     return json(
       { error: 'You do not have permission to edit document metadata.' },
       { status: 403 }
@@ -147,7 +148,7 @@ export const PATCH: RequestHandler = async ({ params, request, locals, platform 
 
   const legalStatus = data.legal_status;
   if (legalStatus !== undefined) {
-    if (!['owner', 'administrator'].includes(locals.user.role)) {
+    if (!canChangeLegalStatus(locals.user.role)) {
       return json(
         { error: 'Only an owner or administrator can change legal status.' },
         { status: 403 }
