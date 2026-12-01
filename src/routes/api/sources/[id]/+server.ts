@@ -23,6 +23,9 @@ export const PATCH: RequestHandler = async ({ params, request, locals, platform 
 
   const status = (payload as Record<string, unknown>).verification_status;
   const notesValue = (payload as Record<string, unknown>).notes;
+  if (notesValue !== undefined && typeof notesValue !== 'string') {
+    return json({ error: 'Verification notes must be text.' }, { status: 400 });
+  }
   const notes = typeof notesValue === 'string' ? notesValue.trim() : null;
 
   if (typeof status !== 'string' || !allowedStatuses.has(status)) {
