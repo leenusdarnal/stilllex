@@ -67,6 +67,18 @@ export const POST: RequestHandler = async ({ params, request, locals, platform }
     if (amendment.results.length === 0) {
       return json({ error: 'The linked instrument must be an existing amendment document.' }, { status: 400 });
     }
+    const relationship = await db
+      .prepare(
+        "SELECT id FROM document_relationships WHERE (source_document_id = ? AND target_document_id = ? AND relationship_type = 'amends') OR (source_document_id = ? AND target_document_id = ? AND relationship_type = 'amended_by') LIMIT 1"
+      )
+      .bind(amendingDocumentId, params.id, params.id, amendingDocumentId)
+      .all();
+    if (relationship.results.length === 0) {
+      return json(
+        { error: 'Link the amendment to this parent instrument before adding it to version history.' },
+        { status: 409 }
+      );
+    }
   }
 
   if (status === 'current') {
