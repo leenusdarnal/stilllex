@@ -177,42 +177,41 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
   }
 
   const id = crypto.randomUUID();
-  await db
-    .prepare(
-      `INSERT INTO documents (
-        id, title, short_title, document_type, jurisdiction, reference_number,
-        publication_date, effective_date, issuing_authority, subject, language,
-        legal_status, source_record_id
-      ) VALUES (?, ?, ?, ?, 'Sikkim', ?, ?, ?, ?, ?, ?, 'unverified', ?)`
-    )
-    .bind(
-      id,
-      title,
-      shortTitle || null,
-      documentType,
-      referenceNumber || null,
-      publicationDate || null,
-      effectiveDate || null,
-      issuingAuthority || null,
-      subject || null,
-      language,
-      sourceRecordId
-    )
-    .run();
-
-  await db
-    .prepare(
-      'INSERT INTO audit_events (id, actor_user_id, action, entity_type, entity_id, metadata_json) VALUES (?, ?, ?, ?, ?, ?)'
-    )
-    .bind(
-      crypto.randomUUID(),
-      locals.user.id,
-      'document.created',
-      'document',
-      id,
-      JSON.stringify({ document_type: documentType, source_record_id: sourceRecordId })
-    )
-    .run();
+  await db.batch([
+    db
+      .prepare(
+        `INSERT INTO documents (
+          id, title, short_title, document_type, jurisdiction, reference_number,
+          publication_date, effective_date, issuing_authority, subject, language,
+          legal_status, source_record_id
+        ) VALUES (?, ?, ?, ?, 'Sikkim', ?, ?, ?, ?, ?, ?, 'unverified', ?)`
+      )
+      .bind(
+        id,
+        title,
+        shortTitle || null,
+        documentType,
+        referenceNumber || null,
+        publicationDate || null,
+        effectiveDate || null,
+        issuingAuthority || null,
+        subject || null,
+        language,
+        sourceRecordId
+      ),
+    db
+      .prepare(
+        'INSERT INTO audit_events (id, actor_user_id, action, entity_type, entity_id, metadata_json) VALUES (?, ?, ?, ?, ?, ?)'
+      )
+      .bind(
+        crypto.randomUUID(),
+        locals.user.id,
+        'document.created',
+        'document',
+        id,
+        JSON.stringify({ document_type: documentType, source_record_id: sourceRecordId })
+      )
+  ]);
 
   return json(
     {

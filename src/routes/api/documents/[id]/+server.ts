@@ -202,29 +202,61 @@ export const PATCH: RequestHandler = async ({ params, request, locals, platform 
     return json({ error: 'Document not found.' }, { status: 404 });
   }
 
-  await db
-    .prepare(`UPDATE documents SET ${updates.join(', ')} WHERE id = ?`)
-    .bind(...values)
-    .run();
+  const changedFields = [
+    ...metadataFields.filter((field) => field in data),
+    ...(legalStatus !== undefined ? ['legal_status'] : [])
+  ];
+  const snapshotId = crypto.randomUUID();
+  const auditId = crypto.randomUUID();
 
-  await db
-    .prepare(
-      'INSERT INTO audit_events (id, actor_user_id, action, entity_type, entity_id, metadata_json) VALUES (?, ?, ?, ?, ?, ?)'
-    )
-    .bind(
-      crypto.randomUUID(),
-      locals.user.id,
-      'document.updated',
-      'document',
-      params.id,
-      JSON.stringify({
-        fields: [
-          ...metadataFields.filter((field) => field in data),
-          ...(legalStatus !== undefined ? ['legal_status'] : [])
-        ]
-      })
-    )
-    .run();
+  // D1 batch executes these statements atomically: a failed update cannot
+  // leave a history snapshot without its corresponding metadata change/audit.
+  await db.batch([
+    db
+      .prepare(
+        `
+        INSERT INTO document_history (id, document_id, actor_user_id, change_reason, snapshot_json)
+        SELECT ?, id, ?, ?, json_object(
+          'title', title,
+          'short_title', short_title,
+          'document_type', document_type,
+          'jurisdiction', jurisdiction,
+          'reference_number', reference_number,
+          'publication_date', publication_date,
+          'effective_date', effective_date,
+          'issuing_authority', issuing_authority,
+          'subject', subject,
+          'language', language,
+          'legal_status', legal_status,
+          'source_record_id', source_record_id,
+          'original_object_key', original_object_key,
+          'mime_type', mime_type,
+          'file_size_bytes', file_size_bytes,
+          'checksum_sha256', checksum_sha256,
+          'extraction_status', extraction_status,
+          'verified_at', verified_at,
+          'verified_by', verified_by,
+          'created_at', created_at,
+          'updated_at', updated_at
+        )
+        FROM documents WHERE id = ?
+      `
+      )
+      .bind(snapshotId, locals.user.id, `Updated: ${changedFields.join(', ')}`, params.id),
+    db.prepare(`UPDATE documents SET ${updates.join(', ')} WHERE id = ?`).bind(...values),
+    db
+      .prepare(
+        'INSERT INTO audit_events (id, actor_user_id, action, entity_type, entity_id, metadata_json) VALUES (?, ?, ?, ?, ?, ?)'
+      )
+      .bind(
+        auditId,
+        locals.user.id,
+        'document.updated',
+        'document',
+        params.id,
+        JSON.stringify({ fields: changedFields, history_snapshot_id: snapshotId })
+      )
+  ]);
 
   return json({ id: params.id, updated: true });
 };
