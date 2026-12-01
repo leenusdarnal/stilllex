@@ -18,6 +18,8 @@ declare global {
             };
           };
         };
+        ACCESS_TEAM_DOMAIN?: string;
+        ACCESS_AUD?: string;
       };
     }
   }
