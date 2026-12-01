@@ -13,7 +13,7 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "svelte-check --tsconfig ./tsconfig.json --watch",
     "format": "prettier --write .",
-    "format:check": "prettier --check package.json vite.config.ts tsconfig.json wrangler.jsonc .prettierrc .github/workflows/ci.yml src/app.d.ts src/routes/api/search/+server.ts src/routes/api/sources/+server.ts src/routes/api/documents/+server.ts src/hooks.server.ts docs/implementation-roadmap.md"
+    "format:check": "prettier --check package.json vite.config.ts tsconfig.json wrangler.jsonc .prettierrc .github/workflows/ci.yml src/app.d.ts src/routes/api/search/+server.ts src/routes/api/sources/+server.ts src/routes/api/documents/+server.ts src/routes/api/documents/[id]/+server.ts src/routes/api/documents/[id]/relationships/+server.ts src/routes/api/sources/[id]/+server.ts src/routes/+page.server.ts src/routes/+page.svelte src/hooks.server.ts docs/implementation-roadmap.md migrations/0004_document_relationships.sql"
   },
   "dependencies": {
     "jose": "^6.1.0"
