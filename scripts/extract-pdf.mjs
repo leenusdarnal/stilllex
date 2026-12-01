@@ -6,10 +6,10 @@ import { basename, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import {
   buildManifest,
+  normaliseExtractedText,
   parsePageCount,
   sha256,
   shouldUseOcr,
-  normaliseExtractedText,
   validatePdfBuffer
 } from './lib/pdf-extraction.mjs';
 
@@ -34,9 +34,7 @@ async function version(command, args) {
 
 async function main() {
   if (!inputArg || !outputArg || options.some((value) => !value.startsWith('--ocr-lang='))) {
-    throw new Error(
-      'Usage: node scripts/extract-pdf.mjs <input.pdf> <output.json> [--ocr-lang=eng]'
-    );
+    throw new Error('Usage: node scripts/extract-pdf.mjs <input.pdf> <output.json> [--ocr-lang=eng]');
   }
 
   const input = resolve(inputArg);
@@ -66,8 +64,15 @@ async function main() {
     for (let pageNumber = 1; pageNumber <= pageCount; pageNumber += 1) {
       const native = normaliseExtractedText(
         await run('pdftotext', [
-          '-f', String(pageNumber), '-l', String(pageNumber), '-layout', '-enc', 'UTF-8',
-          input, '-'
+          '-f',
+          String(pageNumber),
+          '-l',
+          String(pageNumber),
+          '-layout',
+          '-enc',
+          'UTF-8',
+          input,
+          '-'
         ])
       );
 
@@ -83,8 +88,16 @@ async function main() {
 
       const imagePrefix = join(tempDirectory, `page-${pageNumber}`);
       await run('pdftoppm', [
-        '-f', String(pageNumber), '-l', String(pageNumber), '-singlefile',
-        '-png', '-r', '200', input, imagePrefix
+        '-f',
+        String(pageNumber),
+        '-l',
+        String(pageNumber),
+        '-singlefile',
+        '-png',
+        '-r',
+        '200',
+        input,
+        imagePrefix
       ]);
       const imagePath = `${imagePrefix}.png`;
       const ocr = normaliseExtractedText(
