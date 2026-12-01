@@ -154,6 +154,20 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
     );
   }
 
+  const duplicate = await db
+    .prepare(
+      \`SELECT id FROM documents
+       WHERE lower(title) = lower(?)
+         AND COALESCE(reference_number, '') = COALESCE(?, '')
+         AND COALESCE(publication_date, '') = COALESCE(?, '')
+       LIMIT 1\`
+    )
+    .bind(title, referenceNumber || null, publicationDate || null)
+    .all();
+  if (duplicate.results.length > 0) {
+    return json({ error: 'A document with the same title, reference number and publication date is already registered.' }, { status: 409 });
+  }
+
   const id = crypto.randomUUID();
   await db
     .prepare(
