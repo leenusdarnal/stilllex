@@ -1,12 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 
-const sourceTypes = new Set([
-  'gazette',
-  'department_portal',
-  'manual_upload',
-  'other_official'
-]);
+const sourceTypes = new Set(['gazette', 'department_portal', 'manual_upload', 'other_official']);
 
 const canEdit = (role: string) => ['owner', 'administrator', 'editor'].includes(role);
 
@@ -71,7 +66,10 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
   const notes = typeof data.notes === 'string' ? data.notes.trim() : '';
 
   if (!sourceName || sourceName.length > 160) {
-    return json({ error: 'Source name is required and must be 160 characters or fewer.' }, { status: 400 });
+    return json(
+      { error: 'Source name is required and must be 160 characters or fewer.' },
+      { status: 400 }
+    );
   }
   if (!sourceUrl || sourceUrl.length > 500 || !isOfficialHttpsUrl(sourceUrl)) {
     return json(
