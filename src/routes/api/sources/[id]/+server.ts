@@ -26,7 +26,7 @@ export const PATCH: RequestHandler = async ({ params, request, locals, platform 
   if (notesValue !== undefined && typeof notesValue !== 'string') {
     return json({ error: 'Verification notes must be text.' }, { status: 400 });
   }
-  const notes = typeof notesValue === 'string' ? notesValue.trim() : null;
+  const notes = typeof notesValue === 'string' ? notesValue.trim() || null : null;
 
   if (typeof status !== 'string' || !allowedStatuses.has(status)) {
     return json({ error: 'Choose verified, rejected or needs_review.' }, { status: 400 });
