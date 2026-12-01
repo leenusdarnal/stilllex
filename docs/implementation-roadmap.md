@@ -44,14 +44,18 @@ StillLex must remain operable without project funding. The implementation will u
 
 ## Phase 3 — Search
 
+The local extraction command is documented in `docs/pdf-extraction.md`. It requires Poppler (`pdfinfo`, `pdftotext`, `pdftoppm`) and Tesseract to be installed on the trusted operator's machine. It produces a checksum-bound JSON manifest and does not fetch remote URLs, upload files, or access Cloudflare resources.
+
 - [x] Index title, reference number, subject and page text with D1 FTS5.
 - [x] Add keyword, document type and legal-status filters to the search API and UI.
 - [x] Return page-level snippets and document/page references.
 - [x] Add publication date-range controls to the search UI.
 - [x] Add server-side search-result pagination with total match counts.
 - [ ] Improve ranking and deduplicate near-identical page hits for larger collections.
-- [ ] Extract text from digitally generated PDFs and add an open-source OCR fallback.
-- [ ] Store extracted page text and extraction provenance in D1 within quota limits.
+- [x] Integrate the local PDF extraction manifest into authenticated document ingestion and D1 page indexing; replace pages atomically and audit each import.
+- [x] Add a local extraction pipeline for native PDF text with Tesseract OCR fallback, per-page method labels and SHA-256 source checksum.
+- [x] Add per-page extraction provenance columns (source checksum, extractor, version and timestamp) with migration tests.
+- [x] Store extracted page text and extraction provenance in D1 within request and page limits.
 
 **Exit criteria:** a verified test corpus produces repeatable, relevant search results with correct document and page references.
 

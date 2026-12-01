@@ -15,6 +15,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:db": "node scripts/check-migrations.mjs",
+    "test:pdf": "node --experimental-strip-types scripts/check-pdf-extraction.mjs",
     "test:security": "node --experimental-strip-types scripts/check-permissions.mjs"
   },
   "dependencies": {
