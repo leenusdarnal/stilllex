@@ -1,5 +1,5 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
-import type { Handle } from '@sveltejs/kit';
+import type { Handle } from '@sveltejs/kit/hooks';
 
 type TeamMember = {
   user_id: string;
@@ -64,9 +64,9 @@ export const handle: Handle = async ({ event, resolve }) => {
         'SELECT user_id, email, display_name, role FROM team_members WHERE email = ? AND is_active = 1 LIMIT 1'
       )
       .bind(email)
-      .all<TeamMember>();
+      .all();
 
-    const member = result.results[0];
+    const member = result.results[0] as TeamMember | undefined;
     if (!member) {
       return new Response('Your account is not authorised for this StillLex workspace.', {
         status: 403
