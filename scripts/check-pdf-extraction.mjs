@@ -27,7 +27,12 @@ const manifest = buildManifest({
   checksum: sha256(minimalHeader),
   pageCount: 2,
   ocrLanguage: 'eng',
-  extractorVersions: { pdftotext: '24.02.0', tesseract: '5.3.0' },
+  extractorVersions: {
+    pdfinfo: '24.02.0',
+    pdftotext: '24.02.0',
+    pdftoppm: '24.02.0',
+    tesseract: '5.3.0'
+  },
   pages: [
     { pageNumber: 1, text: 'Page one', method: 'native_text', confidence: null },
     { pageNumber: 2, text: 'Page two', method: 'ocr', confidence: null }
@@ -39,7 +44,11 @@ assert.equal(manifest.extraction.extractorVersions.pdftotext, '24.02.0');
 const validated = validateExtractionManifest(manifest);
 assert.equal(validated.source.pageCount, 2);
 assert.throws(
-  () => validateExtractionManifest({ ...manifest, source: { ...manifest.source, filename: '../unsafe.pdf' } }),
+  () =>
+    validateExtractionManifest({
+      ...manifest,
+      source: { ...manifest.source, filename: '../unsafe.pdf' }
+    }),
   /filename is invalid/
 );
 assert.throws(
