@@ -44,8 +44,10 @@ export const PATCH: RequestHandler = async ({ params, request, locals, platform 
   }
 
   await db
-    .prepare('UPDATE source_records SET verification_status = ?, notes = COALESCE(?, notes) WHERE id = ?')
-    .bind(status, notes, params.id)
+    .prepare(
+      "UPDATE source_records SET verification_status = ?, notes = CASE WHEN ? IS NULL THEN notes WHEN notes IS NULL OR notes = '' THEN ? ELSE notes || char(10) || ? END WHERE id = ?"
+    )
+    .bind(status, notes, notes, notes, params.id)
     .run();
 
   await db
