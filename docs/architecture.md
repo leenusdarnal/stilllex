@@ -45,7 +45,7 @@ OCR output is a search aid, not the authoritative legal text. Keep extraction me
 - Editor: create catalogue records, classify, correct metadata and submit verification.
 - Reader: search, read permitted records and manage own bookmarks.
 
-Enforce authorization server-side on every catalogue, search and document operation. Hiding UI controls is not an access-control boundary. The search API requires an authenticated user and returns 401 until the authentication layer is implemented.
+Enforce authorization server-side on every catalogue, search and document operation. Hiding UI controls is not an access-control boundary. The search and catalogue APIs require an authenticated user and return 401 until Cloudflare Access is enabled and configured for the Worker.
 
 ## Initial data model
 
