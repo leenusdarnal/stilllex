@@ -60,7 +60,8 @@ StillLex must remain operable without project funding. The implementation will u
 
 ## Phase 5 — Team access and audit
 
-- Select a free authentication approach compatible with the free deployment address.
+- Configure Cloudflare Access on the Worker using the Free plan only, and stop if setup requires an unacceptable payment commitment.
+- Validate Access JWT signatures, issuer and audience with JOSE; then check the D1 team-member allowlist.
 - Enforce owner, administrator, editor and reader permissions server-side.
 - Add member invitation and deactivation workflows.
 - Audit uploads, metadata edits, verification, downloads and permission changes.
