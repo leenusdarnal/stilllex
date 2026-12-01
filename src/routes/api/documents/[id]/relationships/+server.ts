@@ -1,5 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
+import { canEditCatalogue } from '$lib/server/permissions';
 
 const relationshipTypes = new Set([
   'amends',
@@ -16,7 +17,7 @@ export const POST: RequestHandler = async ({ params, request, locals, platform }
   if (!locals.user) {
     return json({ error: 'Authentication required.' }, { status: 401 });
   }
-  if (!['owner', 'administrator', 'editor'].includes(locals.user.role)) {
+  if (!canEditCatalogue(locals.user.role)) {
     return json(
       { error: 'You do not have permission to link legal instruments.' },
       { status: 403 }
