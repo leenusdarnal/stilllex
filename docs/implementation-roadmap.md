@@ -46,7 +46,8 @@ StillLex must remain operable without project funding. The implementation will u
 - [x] Add keyword, document type and legal-status filters to the search API and UI.
 - [x] Return page-level snippets and document/page references.
 - [x] Add publication date-range controls to the search UI.
-- [ ] Add search-result pagination and improve ranking for larger collections.
+- [x] Add server-side search-result pagination with total match counts.
+- [ ] Improve ranking and deduplicate near-identical page hits for larger collections.
 - [ ] Extract text from digitally generated PDFs and add an open-source OCR fallback.
 - [ ] Store extracted page text and extraction provenance in D1 within quota limits.
 
