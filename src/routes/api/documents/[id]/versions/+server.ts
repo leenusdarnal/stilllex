@@ -113,40 +113,39 @@ export const POST: RequestHandler = async ({ params, request, locals, platform }
   }
 
   const id = crypto.randomUUID();
-  await db
-    .prepare(
-      'INSERT INTO document_versions (id, document_id, version_label, version_date, effective_from, effective_to, status, amending_document_id, change_summary) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
-    )
-    .bind(
-      id,
-      params.id,
-      versionLabel,
-      versionDate || null,
-      effectiveFrom || null,
-      effectiveTo || null,
-      status,
-      amendingDocumentId || null,
-      changeSummary || null
-    )
-    .run();
-
-  await db
-    .prepare(
-      'INSERT INTO audit_events (id, actor_user_id, action, entity_type, entity_id, metadata_json) VALUES (?, ?, ?, ?, ?, ?)'
-    )
-    .bind(
-      crypto.randomUUID(),
-      locals.user.id,
-      'document.version_created',
-      'document_version',
-      id,
-      JSON.stringify({
-        document_id: params.id,
+  await db.batch([
+    db
+      .prepare(
+        'INSERT INTO document_versions (id, document_id, version_label, version_date, effective_from, effective_to, status, amending_document_id, change_summary) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+      )
+      .bind(
+        id,
+        params.id,
+        versionLabel,
+        versionDate || null,
+        effectiveFrom || null,
+        effectiveTo || null,
         status,
-        amending_document_id: amendingDocumentId || null
-      })
-    )
-    .run();
+        amendingDocumentId || null,
+        changeSummary || null
+      ),
+    db
+      .prepare(
+        'INSERT INTO audit_events (id, actor_user_id, action, entity_type, entity_id, metadata_json) VALUES (?, ?, ?, ?, ?, ?)'
+      )
+      .bind(
+        crypto.randomUUID(),
+        locals.user.id,
+        'document.version_created',
+        'document_version',
+        id,
+        JSON.stringify({
+          document_id: params.id,
+          status,
+          amending_document_id: amendingDocumentId || null
+        })
+      )
+  ]);
 
   return json({ id, document_id: params.id, version_label: versionLabel, status }, { status: 201 });
 };
