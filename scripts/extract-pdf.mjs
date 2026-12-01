@@ -34,7 +34,9 @@ async function version(command, args) {
 
 async function main() {
   if (!inputArg || !outputArg || options.some((value) => !value.startsWith('--ocr-lang='))) {
-    throw new Error('Usage: node scripts/extract-pdf.mjs <input.pdf> <output.json> [--ocr-lang=eng]');
+    throw new Error(
+      'Usage: node scripts/extract-pdf.mjs <input.pdf> <output.json> [--ocr-lang=eng]'
+    );
   }
 
   const input = resolve(inputArg);
