@@ -302,3 +302,11 @@ tr:last-child td { border-bottom: 0; }
 .version-list p { width: 100%; margin: 0; color: #77796f; font-size: 10px; line-height: 1.6; }
 
 dialog.modal { position: relative; margin: 0; }
+
+.review-note-bar { display: flex; align-items: flex-end; gap: 12px; margin-bottom: 14px; padding: 13px; border: 1px solid #dfddd4; background: #eeece4; }
+.review-note-bar label { display: flex; flex: 1; flex-direction: column; gap: 6px; color: #77796f; font-size: 9px; }
+.review-note-bar input { min-height: 35px; padding: 7px 9px; border: 1px solid #dcd8ce; border-radius: 3px; background: #fbfaf6; color: #42453c; font-size: 10px; }
+.review-note-bar small { max-width: 190px; color: #929084; font-size: 8px; line-height: 1.5; }
+@media (max-width: 600px) {
+  .review-note-bar { align-items: stretch; flex-direction: column; }
+}
