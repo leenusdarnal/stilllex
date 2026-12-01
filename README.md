@@ -36,7 +36,8 @@ This project has no allocated funding. All implementation and deployment decisio
 - Initial schema and FTS maintenance migrations are applied and tracked.
 - Authenticated FTS5 search endpoint and search interface are implemented.
 - Source register, source verification, document catalogue, audited metadata editing, document detail and amendment-link workflows are implemented.
-- Search interface includes keyword, type, legal-status and publication date-range filters.
+- Search interface includes keyword, type, legal-status and publication date-range filters with paginated results.
+- Source verification records reviewer notes; document version history can be recorded and reviewed.
 - Migration `0004_document_relationships.sql` is applied and recorded in D1.
 - Access JWT validation and D1 team allowlisting are implemented; the Access application still needs to be enabled and configured.
 - No production deployment has been performed.
