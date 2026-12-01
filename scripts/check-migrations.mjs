@@ -21,8 +21,16 @@ try {
   }
 
   const pageColumns = database.prepare('PRAGMA table_info(document_pages)').all();
-  for (const column of ['source_checksum_sha256', 'extractor_name', 'extractor_version', 'extracted_at']) {
-    assert.ok(pageColumns.some((item) => item.name === column), `Missing extraction provenance column: ${column}`);
+  for (const column of [
+    'source_checksum_sha256',
+    'extractor_name',
+    'extractor_version',
+    'extracted_at'
+  ]) {
+    assert.ok(
+      pageColumns.some((item) => item.name === column),
+      `Missing extraction provenance column: ${column}`
+    );
   }
 
   const quickCheck = database.prepare('PRAGMA quick_check').get();
@@ -60,10 +68,23 @@ try {
   database
     .prepare(
       `INSERT INTO document_pages
-      (id, document_id, page_number, extracted_text, extraction_method, source_checksum_sha256, extractor_name, extractor_version, extracted_at)
+      (
+        id, document_id, page_number, extracted_text, extraction_method,
+        source_checksum_sha256, extractor_name, extractor_version, extracted_at
+      )
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
-    .run('page-1', 'document-1', 1, 'Breweries shall maintain prescribed records.', 'native_text', 'a'.repeat(64), 'Poppler pdftotext', '24.02.0', '2026-12-01T00:00:00.000Z');
+    .run(
+      'page-1',
+      'document-1',
+      1,
+      'Breweries shall maintain prescribed records.',
+      'native_text',
+      'a'.repeat(64),
+      'Poppler pdftotext',
+      '24.02.0',
+      '2026-12-01T00:00:00.000Z'
+    );
 
   const searchBefore = database
     .prepare('SELECT COUNT(*) AS total FROM document_search_fts WHERE document_search_fts MATCH ?')
@@ -122,7 +143,9 @@ try {
     .get('document-1');
   assert.equal(indexedPage.title, 'Sikkim Brewery Rules (Updated)');
   const provenance = database
-    .prepare('SELECT source_checksum_sha256, extractor_name, extractor_version FROM document_pages WHERE id = ?')
+    .prepare(
+      'SELECT source_checksum_sha256, extractor_name, extractor_version FROM document_pages WHERE id = ?'
+    )
     .get('page-1');
   assert.equal(provenance.extractor_name, 'Poppler pdftotext');
   assert.equal(provenance.source_checksum_sha256, 'a'.repeat(64));
