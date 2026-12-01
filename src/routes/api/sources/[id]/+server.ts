@@ -8,7 +8,10 @@ export const PATCH: RequestHandler = async ({ params, request, locals, platform 
     return json({ error: 'Authentication required.' }, { status: 401 });
   }
   if (!['owner', 'administrator'].includes(locals.user.role)) {
-    return json({ error: 'Only an owner or administrator can verify source records.' }, { status: 403 });
+    return json(
+      { error: 'Only an owner or administrator can verify source records.' },
+      { status: 403 }
+    );
   }
 
   const db = platform?.env?.DB;
@@ -32,7 +35,10 @@ export const PATCH: RequestHandler = async ({ params, request, locals, platform 
     return json({ error: 'Choose verified, rejected or needs_review.' }, { status: 400 });
   }
   if (notes && notes.length > 2000) {
-    return json({ error: 'Verification notes must be 2,000 characters or fewer.' }, { status: 400 });
+    return json(
+      { error: 'Verification notes must be 2,000 characters or fewer.' },
+      { status: 400 }
+    );
   }
 
   const existing = await db
